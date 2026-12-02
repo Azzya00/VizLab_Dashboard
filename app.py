@@ -372,7 +372,7 @@ else:
 
     recommendations = {
         "Suhu": (
-            "Perhatikan perubahan suhu harian untuk memahami "
+            "Pertimbangkan penjadwalan acara outdoor pada pagi atau sore hari serta sediakan area teduh dan air minum yang cukup, terutama saat suhu udara meningkat."
             "kecenderungan kondisi termal di Palangka Raya."
         ),
 
