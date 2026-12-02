@@ -14,7 +14,7 @@ st.set_page_config(
 )
 
 # Judul Dashboard
-st.title("🌦️ Weather Analytics Dashboard")
+st.title("🌦️ Weather Analytics Dashboard Vizlab")
 st.subheader("Analisis Meteorologi Harian - Palangka Raya")
 
 st.markdown("""
