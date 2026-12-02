@@ -5,7 +5,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 from pathlib import Path
 
-from scipy.stats import pearsonr
+from scipy.stats import pearsonr, spearmanr
 
 # Konfigurasi halaman
 st.set_page_config(
@@ -401,92 +401,286 @@ else:
 st.divider()
 
 
-st.header("💧 Hubungan Suhu dan Kelembapan")
+# ==========================================
+# ANALISIS HUBUNGAN ANTARVARIABEL
+# ==========================================
 
-corr, p_value = pearsonr(
-    filtered_df["T2M"],
-    filtered_df["RH2M"]
+st.header("💧 Analisis Hubungan Antarvariabel Meteorologi")
+
+st.caption(
+    "Pilih pasangan variabel untuk memahami keterkaitan "
+    "kondisi cuaca yang dapat menjadi bahan pertimbangan "
+    "dalam perencanaan acara di Palangka Raya."
 )
 
-fig2 = px.scatter(
-    filtered_df,
-    x="T2M",
-    y="RH2M",
-    color="PRECTOTCORR",
-    color_continuous_scale="Viridis",
-    labels={
-        "T2M": "Suhu (°C)",
-        "RH2M": "Kelembapan (%)",
-        "PRECTOTCORR": "Curah Hujan (mm)"
+# Pilihan pasangan variabel
+relationship_info = {
+    "Suhu dan Kelembapan": {
+        "x": "T2M",
+        "y": "RH2M",
+        "x_label": "Suhu (°C)",
+        "y_label": "Kelembapan (%)",
+        "method": "pearson",
+        "description": (
+            "Hubungan suhu dan kelembapan membantu memahami "
+            "karakteristik kondisi udara selama periode pengamatan."
+        )
     },
-    title="Korelasi Suhu dan Kelembapan"
+
+    "Kelembapan dan Curah Hujan": {
+        "x": "RH2M",
+        "y": "PRECTOTCORR",
+        "x_label": "Kelembapan (%)",
+        "y_label": "Curah Hujan (mm/hari)",
+        "method": "spearman",
+        "description": (
+            "Hubungan kelembapan dan curah hujan membantu "
+            "memahami keterkaitan kondisi udara dengan pola hujan."
+        )
+    },
+
+    "Kecepatan Angin dan Curah Hujan": {
+        "x": "WS2M",
+        "y": "PRECTOTCORR",
+        "x_label": "Kecepatan Angin (m/s)",
+        "y_label": "Curah Hujan (mm/hari)",
+        "method": "spearman",
+        "description": (
+            "Hubungan kecepatan angin dan curah hujan memberikan "
+            "informasi pendukung mengenai kondisi cuaca "
+            "untuk kegiatan luar ruangan."
+        )
+    }
+}
+
+selected_relationship = st.selectbox(
+    "Pilih hubungan variabel:",
+    list(relationship_info.keys())
 )
 
-fig2.update_layout(
-    template="plotly_white"
-)
+info = relationship_info[selected_relationship]
 
-st.plotly_chart(fig2, use_container_width=True)
+x_column = info["x"]
+y_column = info["y"]
+method = info["method"]
 
-col1, col2 = st.columns(2)
+# Menyiapkan data
+relationship_df = filtered_df[
+    [x_column, y_column]
+].dropna()
 
-col1.metric(
-    "Korelasi Pearson",
-    f"{corr:.4f}"
-)
-
-col2.metric(
-    "P-Value",
-    f"{p_value:.3e}"
-)
-
-st.markdown("**Kesimpulan:**")
-
-if corr < -0.5:
-
-    interpretation = "Hubungan negatif cukup kuat."
-
-elif corr < 0:
-
-    interpretation = "Hubungan negatif."
-
-elif corr > 0.5:
-
-    interpretation = "Hubungan positif cukup kuat."
-
-else:
-
-    interpretation = "Hubungan positif atau negatif relatif lemah."
-
-
-st.write(
-    f"""
-    Nilai korelasi Pearson sebesar {corr:.4f}.
-    Hal ini menunjukkan bahwa {interpretation}
-    """
-)
-
-if p_value < 0.05:
-
-    st.success(
-        "Hubungan kedua variabel signifikan secara statistik."
-    )
-
-else:
+# Memastikan data mencukupi
+if len(relationship_df) < 2:
 
     st.warning(
-        "Belum terdapat bukti statistik yang cukup "
-        "untuk menyatakan hubungan linear yang signifikan."
+        "Data tidak mencukupi untuk melakukan analisis hubungan."
     )
 
-st.info(
-    "Rekomendasi: Hubungan suhu dan kelembapan dapat "
-    "digunakan sebagai informasi pendukung untuk "
-    "memahami kondisi atmosfer. Namun, korelasi tidak "
-    "menunjukkan hubungan sebab-akibat."
-)
+elif (
+    relationship_df[x_column].nunique() < 2
+    or relationship_df[y_column].nunique() < 2
+):
+
+    st.warning(
+        "Analisis korelasi tidak dapat dilakukan karena "
+        "salah satu variabel tidak memiliki variasi nilai."
+    )
+
+else:
+
+    # Menghitung korelasi
+    if method == "pearson":
+
+        corr, p_value = pearsonr(
+            relationship_df[x_column],
+            relationship_df[y_column]
+        )
+
+        method_name = "Pearson"
+
+    else:
+
+        corr, p_value = spearmanr(
+            relationship_df[x_column],
+            relationship_df[y_column]
+        )
+
+        method_name = "Spearman"
+
+    # ==========================================
+    # SCATTER PLOT
+    # ==========================================
+
+    fig = px.scatter(
+        relationship_df,
+        x=x_column,
+        y=y_column,
+        labels={
+            x_column: info["x_label"],
+            y_column: info["y_label"]
+        },
+        title=f"Hubungan {selected_relationship}",
+        opacity=0.65
+    )
+
+    fig.update_traces(
+        marker=dict(size=8)
+    )
+
+    fig.update_layout(
+        template="plotly_white",
+        xaxis_title=info["x_label"],
+        yaxis_title=info["y_label"],
+        height=450
+    )
+
+    st.plotly_chart(
+        fig,
+        use_container_width=True
+    )
+
+    # ==========================================
+    # HASIL KORELASI
+    # ==========================================
+
+    st.subheader("Hasil Analisis Korelasi")
+
+    col1, col2 = st.columns(2)
+
+    col1.metric(
+        f"Korelasi {method_name}",
+        f"{corr:.4f}"
+    )
+
+    col2.metric(
+        "P-Value",
+        f"{p_value:.3e}"
+    )
+
+    # Interpretasi kekuatan korelasi
+    abs_corr = abs(corr)
+
+    if abs_corr < 0.20:
+        strength = "sangat lemah"
+
+    elif abs_corr < 0.40:
+        strength = "lemah"
+
+    elif abs_corr < 0.60:
+        strength = "sedang"
+
+    elif abs_corr < 0.80:
+        strength = "kuat"
+
+    else:
+        strength = "sangat kuat"
+
+    if corr > 0:
+        direction = "positif"
+    elif corr < 0:
+        direction = "negatif"
+    else:
+        direction = "tidak menunjukkan arah hubungan"
+
+    st.markdown("**Kesimpulan:**")
+
+    st.write(
+        f"""
+        Hasil analisis menggunakan korelasi {method_name}
+        menunjukkan hubungan {direction} dengan kekuatan
+        {strength}, dengan nilai korelasi sebesar {corr:.4f}.
+        """
+    )
+
+    if p_value < 0.05:
+
+        st.success(
+            "Hubungan tersebut signifikan secara statistik "
+            "pada taraf signifikansi 5%."
+        )
+
+    else:
+
+        st.warning(
+            "Belum terdapat bukti statistik yang cukup "
+            "untuk menyatakan hubungan tersebut signifikan "
+            "pada taraf signifikansi 5%."
+        )
+
+    # Penjelasan sesuai pasangan variabel
+    st.info(info["description"])
+
+    st.caption(
+        "Catatan: Korelasi menunjukkan keterkaitan antarvariabel, "
+        "bukan hubungan sebab-akibat. Hasil ini juga tidak "
+        "digunakan sebagai prediksi cuaca."
+    )
 
 st.divider()
+
+
+# ==========================================
+# HEATMAP KORELASI SELURUH VARIABEL
+# ==========================================
+
+st.subheader("Peta Korelasi Seluruh Variabel")
+
+st.caption(
+    "Heatmap memberikan gambaran umum arah dan kekuatan "
+    "hubungan antarsemua variabel meteorologi."
+)
+
+correlation_columns = [
+    "T2M",
+    "RH2M",
+    "PS",
+    "WS2M",
+    "PRECTOTCORR"
+]
+
+correlation_labels = {
+    "T2M": "Suhu",
+    "RH2M": "Kelembapan",
+    "PS": "Tekanan Udara",
+    "WS2M": "Kecepatan Angin",
+    "PRECTOTCORR": "Curah Hujan"
+}
+
+heatmap_df = filtered_df[
+    correlation_columns
+].corr(method="spearman")
+
+heatmap_df = heatmap_df.rename(
+    index=correlation_labels,
+    columns=correlation_labels
+)
+
+fig_heatmap = px.imshow(
+    heatmap_df,
+    text_auto=".2f",
+    color_continuous_scale="RdBu_r",
+    zmin=-1,
+    zmax=1,
+    aspect="auto",
+    title="Korelasi Spearman Antarvariabel"
+)
+
+fig_heatmap.update_layout(
+    template="plotly_white",
+    height=500,
+    coloraxis_colorbar_title="Korelasi"
+)
+
+st.plotly_chart(
+    fig_heatmap,
+    use_container_width=True
+)
+
+st.caption(
+    "Nilai mendekati +1 menunjukkan hubungan positif, "
+    "mendekati -1 menunjukkan hubungan negatif, "
+    "dan mendekati 0 menunjukkan hubungan monotonik yang lemah."
+)
 
 st.header("🌧️ Analisis Curah Hujan Bulanan")
 
