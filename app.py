@@ -836,131 +836,148 @@ else:
 st.divider()
 
 
+
 # ==========================================
-# ANALISIS JUMLAH HARI HUJAN BULANAN
+# DISTRIBUSI KATEGORI INTENSITAS HUJAN BULANAN
 # ==========================================
 
-st.header("🌧️ Analisis Jumlah Hari Hujan Bulanan")
+st.header("🌧️ Distribusi Intensitas Hujan Bulanan")
 
 st.caption(
-    "Grafik menunjukkan jumlah hari dengan curah hujan "
-    "lebih dari 0 mm pada setiap bulan."
+    "Grafik menunjukkan jumlah hari berdasarkan kategori "
+    "intensitas curah hujan harian pada setiap bulan."
 )
 
-# Menentukan hari hujan
-rain_data = filtered_df.copy()
+# Menyalin data
+rain_category_df = filtered_df.copy()
 
-rain_data["Hari_Hujan"] = (
-    rain_data["PRECTOTCORR"] > 0
-).astype(int)
+# Mengelompokkan intensitas curah hujan
+conditions = [
+    (rain_category_df["PRECTOTCORR"] > 0) &
+    (rain_category_df["PRECTOTCORR"] < 5),
 
-# Menghitung jumlah hari hujan dan hari pengamatan
-monthly_rainy_days = (
-    rain_data
-    .set_index("DATE")
-    .resample("MS")
-    .agg({
-        "Hari_Hujan": "sum",
-        "PRECTOTCORR": "count"
-    })
+    (rain_category_df["PRECTOTCORR"] >= 5) &
+    (rain_category_df["PRECTOTCORR"] < 20),
+
+    (rain_category_df["PRECTOTCORR"] >= 20) &
+    (rain_category_df["PRECTOTCORR"] < 50),
+
+    (rain_category_df["PRECTOTCORR"] >= 50)
+]
+
+categories = [
+    "Sangat Ringan",
+    "Ringan",
+    "Sedang",
+    "Lebat"
+]
+
+rain_category_df["Kategori_Hujan"] = np.select(
+    conditions,
+    categories,
+    default="Tidak Hujan"
+)
+
+# Menghitung jumlah hari pada setiap kategori per bulan
+monthly_category = (
+    rain_category_df[
+        rain_category_df["Kategori_Hujan"] != "Tidak Hujan"
+    ]
+    .groupby([
+        pd.Grouper(key="DATE", freq="MS"),
+        "Kategori_Hujan"
+    ])
+    .size()
+    .unstack(fill_value=0)
+    .reindex(columns=categories, fill_value=0)
     .reset_index()
 )
 
-monthly_rainy_days.columns = [
-    "Bulan",
-    "Jumlah_Hari_Hujan",
-    "Jumlah_Hari_Pengamatan"
-]
-
-monthly_rainy_days["Label_Bulan"] = (
-    monthly_rainy_days["Bulan"].dt.strftime("%b %Y")
+monthly_category["Bulan"] = (
+    monthly_category["DATE"].dt.strftime("%b %Y")
 )
 
-if monthly_rainy_days.empty:
+if monthly_category.empty:
 
-    st.warning("Data hari hujan tidak tersedia.")
+    st.warning(
+        "Tidak terdapat data curah hujan untuk ditampilkan."
+    )
 
 else:
 
-    # Membuat grafik jumlah hari hujan
-    fig_rainy_days = px.bar(
-        monthly_rainy_days,
-        x="Label_Bulan",
-        y="Jumlah_Hari_Hujan",
-        text="Jumlah_Hari_Hujan",
-        title="Jumlah Hari Hujan Setiap Bulan",
-        labels={
-            "Label_Bulan": "Bulan",
-            "Jumlah_Hari_Hujan": "Jumlah Hari Hujan"
-        },
-        color="Jumlah_Hari_Hujan",
-        color_continuous_scale="Blues"
-    )
+    # Membuat stacked bar chart
+    fig_rain_category = go.Figure()
 
-    fig_rainy_days.update_traces(
-        textposition="outside"
-    )
+    colors = {
+        "Sangat Ringan": "#A8DADC",
+        "Ringan": "#457B9D",
+        "Sedang": "#F4A261",
+        "Lebat": "#E76F51"
+    }
 
-    fig_rainy_days.update_layout(
+    for category in categories:
+
+        fig_rain_category.add_trace(
+            go.Bar(
+                x=monthly_category["Bulan"],
+                y=monthly_category[category],
+                name=category,
+                marker_color=colors[category]
+            )
+        )
+
+    fig_rain_category.update_layout(
+        title="Jumlah Hari Berdasarkan Intensitas Hujan",
         template="plotly_white",
-        height=450,
+        barmode="stack",
+        height=500,
         xaxis_title="Bulan",
-        yaxis_title="Jumlah Hari Hujan",
-        coloraxis_showscale=False
+        yaxis_title="Jumlah Hari",
+        legend_title="Kategori Hujan",
+        hovermode="x unified"
     )
 
     st.plotly_chart(
-        fig_rainy_days,
+        fig_rain_category,
         use_container_width=True
     )
 
-    # ==========================================
-    # RINGKASAN HARI HUJAN
-    # ==========================================
+    # Ringkasan kategori hujan
+    st.subheader("Ringkasan Intensitas Hujan")
 
-    most_rainy = monthly_rainy_days.loc[
-        monthly_rainy_days["Jumlah_Hari_Hujan"].idxmax()
-    ]
-
-    least_rainy = monthly_rainy_days.loc[
-        monthly_rainy_days["Jumlah_Hari_Hujan"].idxmin()
-    ]
-
-    st.subheader("Ringkasan Hari Hujan")
-
-    col1, col2 = st.columns(2)
-
-    col1.metric(
-        "Hari Hujan Terbanyak",
-        f"{int(most_rainy['Jumlah_Hari_Hujan'])} hari",
-        most_rainy["Label_Bulan"]
+    total_per_category = (
+        monthly_category[categories].sum()
     )
 
-    col2.metric(
-        "Hari Hujan Paling Sedikit",
-        f"{int(least_rainy['Jumlah_Hari_Hujan'])} hari",
-        least_rainy["Label_Bulan"]
-    )
+    col1, col2, col3, col4 = st.columns(4)
+
+    for col, category in zip(
+        [col1, col2, col3, col4],
+        categories
+    ):
+        col.metric(
+            category,
+            f"{int(total_per_category[category])} hari"
+        )
+
+    # Kategori yang paling sering terjadi
+    most_common = total_per_category.idxmax()
 
     st.markdown("**Kesimpulan:**")
 
     st.write(
         f"""
-        Jumlah hari hujan terbanyak terjadi pada
-        {most_rainy['Label_Bulan']}, yaitu sebanyak
-        {int(most_rainy['Jumlah_Hari_Hujan'])} hari.
-
-        Sementara itu, jumlah hari hujan paling sedikit terjadi
-        pada {least_rainy['Label_Bulan']}, yaitu sebanyak
-        {int(least_rainy['Jumlah_Hari_Hujan'])} hari.
+        Berdasarkan periode pengamatan, kategori intensitas
+        hujan yang paling sering tercatat adalah
+        **{most_common}**, sebanyak
+        {int(total_per_category[most_common])} hari.
         """
     )
 
     st.caption(
-        "Catatan: Hari hujan didefinisikan sebagai hari dengan "
-        "PRECTOTCORR lebih dari 0 mm. Jumlah hari pengamatan "
-        "dapat berbeda antarbulan, sehingga perlu diperhatikan "
-        "saat membandingkan hasil."
+        "Catatan: Hari tanpa hujan tidak ditampilkan dalam "
+        "batang bertumpuk. Kategori lebat mencakup curah hujan "
+        "50 mm atau lebih, termasuk nilai di atas 100 mm."
     )
 
 st.divider()
