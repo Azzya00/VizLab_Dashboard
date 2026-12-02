@@ -130,134 +130,218 @@ filtered_df = df[
 
 st.divider()
 
-st.header("📊 Ringkasan Kondisi Cuaca")
+# ==========================================
+# ANALISIS VARIABEL METEOROLOGI HARIAN
+# ==========================================
 
-avg_temp = filtered_df["T2M"].mean()
+st.header("📊 Analisis Variabel Meteorologi Harian")
 
-avg_humidity = filtered_df["RH2M"].mean()
-
-total_rain = filtered_df["PRECTOTCORR"].sum()
-
-rainy_days = (
-    filtered_df["PRECTOTCORR"] > 0
-).sum()
-
-avg_wind = filtered_df["WS2M"].mean()
-
-
-col1, col2, col3, col4, col5 = st.columns(5)
-
-col1.metric(
-    "Rata-rata Suhu",
-    f"{avg_temp:.2f} °C"
+st.caption(
+    "Pilih salah satu variabel untuk melihat pola perubahan "
+    "harian, ringkasan statistik, dan hasil analisisnya."
 )
 
-col2.metric(
-    "Kelembapan",
-    f"{avg_humidity:.2f} %"
-)
-
-col3.metric(
-    "Total Curah Hujan",
-    f"{total_rain:.2f} mm"
-)
-
-col4.metric(
-    "Hari Hujan",
-    f"{rainy_days} hari"
-)
-
-col5.metric(
-    "Kecepatan Angin",
-    f"{avg_wind:.2f} m/s"
+# Pilihan lima variabel dalam satu baris
+selected_variable = st.radio(
+    "Pilih Variabel:",
+    [
+        "Suhu",
+        "Kelembapan",
+        "Tekanan Udara",
+        "Kecepatan Angin",
+        "Curah Hujan"
+    ],
+    horizontal=True,
+    label_visibility="collapsed"
 )
 
 st.divider()
 
-st.header("🌡️ Analisis Suhu Udara")
+# Informasi masing-masing variabel
+variable_info = {
+    "Suhu": {
+        "column": "T2M",
+        "title": "Perubahan Suhu Udara Harian",
+        "y_label": "Suhu (°C)",
+        "color": "#E76F51",
+        "description": "suhu udara",
+        "unit": "°C"
+    },
 
-temp_df = filtered_df.copy()
+    "Kelembapan": {
+        "column": "RH2M",
+        "title": "Perubahan Kelembapan Udara Harian",
+        "y_label": "Kelembapan (%)",
+        "color": "#2A9D8F",
+        "description": "kelembapan udara",
+        "unit": "%"
+    },
 
-temp_df["MA14"] = (
-    temp_df["T2M"]
-    .rolling(window=14)
-    .mean()
-)
+    "Tekanan Udara": {
+        "column": "PS",
+        "title": "Perubahan Tekanan Udara Harian",
+        "y_label": "Tekanan Udara",
+        "color": "#457B9D",
+        "description": "tekanan udara",
+        "unit": ""
+    },
 
-fig1 = go.Figure()
+    "Kecepatan Angin": {
+        "column": "WS2M",
+        "title": "Perubahan Kecepatan Angin Harian",
+        "y_label": "Kecepatan Angin (m/s)",
+        "color": "#8D6EAA",
+        "description": "kecepatan angin",
+        "unit": "m/s"
+    },
 
-# Suhu harian
-fig1.add_trace(
-    go.Scatter(
-        x=temp_df["DATE"],
-        y=temp_df["T2M"],
-        mode="lines",
-        name="Suhu Harian",
-        line=dict(color="#F08080", width=1)
+    "Curah Hujan": {
+        "column": "PRECTOTCORR",
+        "title": "Perubahan Curah Hujan Harian",
+        "y_label": "Curah Hujan (mm/hari)",
+        "color": "#E9A23B",
+        "description": "curah hujan",
+        "unit": "mm"
+    }
+}
+
+# Mengambil informasi variabel terpilih
+info = variable_info[selected_variable]
+column = info["column"]
+
+# Memastikan data tersedia
+if filtered_df.empty:
+
+    st.warning("Tidak ada data pada periode yang dipilih.")
+
+else:
+
+    # Membuat grafik harian
+    if selected_variable == "Curah Hujan":
+
+        fig = px.bar(
+            filtered_df,
+            x="DATE",
+            y=column,
+            title=info["title"],
+            labels={
+                "DATE": "Tanggal",
+                column: info["y_label"]
+            },
+            color_discrete_sequence=[info["color"]]
+        )
+
+    else:
+
+        fig = px.line(
+            filtered_df,
+            x="DATE",
+            y=column,
+            title=info["title"],
+            labels={
+                "DATE": "Tanggal",
+                column: info["y_label"]
+            },
+            color_discrete_sequence=[info["color"]]
+        )
+
+    fig.update_layout(
+        hovermode="x unified",
+        xaxis_title="Tanggal",
+        yaxis_title=info["y_label"],
+        template="plotly_white"
     )
-)
 
-# Moving Average
-fig1.add_trace(
-    go.Scatter(
-        x=temp_df["DATE"],
-        y=temp_df["MA14"],
-        mode="lines",
-        name="Moving Average 14 Hari",
-        line=dict(color="#B22222", width=3)
+    st.plotly_chart(
+        fig,
+        use_container_width=True
     )
-)
 
-# Rata-rata seluruh periode yang difilter
-fig1.add_hline(
-    y=avg_temp,
-    line_dash="dash",
-    annotation_text=f"Rata-rata: {avg_temp:.2f} °C"
-)
+    # Menghitung statistik
+    average = filtered_df[column].mean()
+    maximum = filtered_df[column].max()
+    minimum = filtered_df[column].min()
 
-fig1.update_layout(
-    title="Perubahan Suhu Udara Harian",
-    xaxis_title="Tanggal",
-    yaxis_title="Suhu (°C)",
-    hovermode="x unified",
-    template="plotly_white"
-)
+    max_date = filtered_df.loc[
+        filtered_df[column].idxmax(), "DATE"
+    ]
 
-st.plotly_chart(fig1, use_container_width=True)
+    min_date = filtered_df.loc[
+        filtered_df[column].idxmin(), "DATE"
+    ]
 
-max_temp = filtered_df["T2M"].max()
-min_temp = filtered_df["T2M"].min()
+    # Menampilkan ringkasan statistik
+    st.subheader("Ringkasan Statistik")
 
-max_temp_date = filtered_df.loc[
-    filtered_df["T2M"].idxmax(), "DATE"
-]
+    col1, col2, col3 = st.columns(3)
 
-min_temp_date = filtered_df.loc[
-    filtered_df["T2M"].idxmin(), "DATE"
-]
+    unit = info["unit"]
 
-st.markdown("**Kesimpulan:**")
+    col1.metric(
+        "Rata-rata",
+        f"{average:.2f} {unit}"
+    )
 
-st.write(
-    f"""
-    Rata-rata suhu pada periode yang dipilih adalah
-    {avg_temp:.2f} °C.
+    col2.metric(
+        "Nilai Tertinggi",
+        f"{maximum:.2f} {unit}"
+    )
 
-    Suhu tertinggi mencapai {max_temp:.2f} °C
-    pada {max_temp_date.strftime('%d %B %Y')},
-    sedangkan suhu terendah sebesar {min_temp:.2f} °C
-    pada {min_temp_date.strftime('%d %B %Y')}.
-    """
-)
+    col3.metric(
+        "Nilai Terendah",
+        f"{minimum:.2f} {unit}"
+    )
 
-st.info(
-    "Rekomendasi: Gunakan tren Moving Average untuk "
-    "memantau kecenderungan perubahan suhu. "
-    "Jika suhu menunjukkan peningkatan, pemantauan "
-    "kondisi suhu dan kenyamanan lingkungan perlu diperhatikan."
-)
+    # Kesimpulan
+    st.markdown("**Kesimpulan:**")
+
+    st.write(
+        f"""
+        Pada periode pengamatan yang dipilih, {info["description"]}
+        memiliki nilai rata-rata sebesar {average:.2f} {unit}.
+
+        Nilai tertinggi tercatat sebesar {maximum:.2f} {unit}
+        pada {max_date.strftime('%d %B %Y')},
+        sedangkan nilai terendah sebesar {minimum:.2f} {unit}
+        pada {min_date.strftime('%d %B %Y')}.
+        """
+    )
+
+    # Rekomendasi masing-masing variabel
+    recommendations = {
+        "Suhu": (
+            "Perhatikan perubahan suhu harian untuk memahami "
+            "kecenderungan kondisi termal di Palangka Raya."
+        ),
+
+        "Kelembapan": (
+            "Amati perubahan kelembapan untuk memahami kondisi "
+            "udara dan keterkaitannya dengan variabel cuaca lain."
+        ),
+
+        "Tekanan Udara": (
+            "Perhatikan perubahan tekanan udara sebagai salah satu "
+            "indikator dinamika kondisi atmosfer."
+        ),
+
+        "Kecepatan Angin": (
+            "Amati perubahan kecepatan angin untuk memahami pola "
+            "pergerakan udara selama periode pengamatan."
+        ),
+
+        "Curah Hujan": (
+            "Perhatikan hari dengan curah hujan tinggi dan periode "
+            "tanpa hujan untuk memahami pola distribusi hujan."
+        )
+    }
+
+    st.info(
+        "Rekomendasi: "
+        + recommendations[selected_variable]
+    )
 
 st.divider()
+
 
 st.header("💧 Hubungan Suhu dan Kelembapan")
 
