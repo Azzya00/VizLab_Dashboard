@@ -128,6 +128,10 @@ filtered_df = df[
     (df["DATE"].dt.date <= end_date)
 ]
 
+if filtered_df.empty:
+    st.warning("Tidak ada data pada periode yang dipilih.")
+    st.stop()
+
 st.divider()
 
 
@@ -947,6 +951,64 @@ else:
         fig_rain_category,
         use_container_width=True
     )
+
+    
+    # Menghitung total hari hujan setiap bulan
+    monthly_category["Total_Hari_Hujan"] = (
+        monthly_category[categories].sum(axis=1)
+    )
+
+    # Menghitung jumlah hari tanpa hujan
+    monthly_category["Hari_Tanpa_Hujan"] = (
+        rain_category_df.groupby("Bulan").size().reindex(
+            monthly_category["Bulan"]
+        ).values
+        - monthly_category["Total_Hari_Hujan"]
+    )
+
+    # Membuat stacked bar chart
+    fig_rain_category = px.bar(
+        plot_category,
+        x="Bulan",
+        y="Jumlah Hari",
+        color="Kategori Hujan",
+        barmode="stack",
+        category_orders={
+            "Kategori Hujan": categories
+        },
+        color_discrete_map=rain_colors,
+        title="Jumlah Hari Berdasarkan Intensitas Hujan"
+    )
+
+    # Menambahkan total hari hujan di atas setiap batang
+    fig_rain_category.add_trace(
+        go.Scatter(
+            x=monthly_category["Bulan"],
+            y=monthly_category["Total_Hari_Hujan"],
+            text=monthly_category["Total_Hari_Hujan"].astype(int),
+            mode="text",
+            textposition="top center",
+            textfont=dict(size=13, color="black"),
+            showlegend=False,
+            hoverinfo="skip"
+        )
+    )
+
+    fig_rain_category.update_layout(
+        template="plotly_white",
+        height=500,
+        xaxis_title="Bulan",
+        yaxis_title="Jumlah Hari",
+        legend_title="Kategori Hujan",
+        hovermode="x unified"
+    )
+
+    st.plotly_chart(
+        fig_rain_category,
+        use_container_width=True
+    )
+
+    
 
     # Ringkasan kategori
     st.subheader("Ringkasan Intensitas Hujan")
