@@ -27,20 +27,12 @@ st.divider()
 
 
 # Memasukan Dataset
+
+# Memasukan Dataset
 DATA_PATH = (
     Path(__file__).parent
     / "data"
-    / "(Kalimantan Palangka Raya) POWER_Point_Daily_20251101_20261031_002d21S_113d91E_LST.csv"
-)
-
-@st.cache_data
-def load_data():
-
-    # Membaca dataset secara otomatis
-    DATA_PATH = (
-    Path(__file__).parent
-    / "data"
-    / "weather_palangka_raya.csv"
+    / "(Kalimantan Palangka Raya) POWER_Point_Daily_20251101_20261031_002d21S_113d91E_LST (1).csv"
 )
 
 @st.cache_data
@@ -67,7 +59,7 @@ def load_data():
     # Mengubah missing value -999 menjadi NaN
     df = df.replace(-999, np.nan)
 
-    # Membuat kolom tanggal dari YEAR dan DOY
+    # Membuat tanggal dari YEAR dan DOY
     df["DATE"] = pd.to_datetime(
         df["YEAR"].astype(int).astype(str)
         + df["DOY"].astype(int).astype(str).str.zfill(3),
@@ -77,10 +69,11 @@ def load_data():
     # Menghapus data yang tidak lengkap
     df = df.dropna(subset=variables)
 
-    # Mengurutkan data berdasarkan tanggal
+    # Mengurutkan data
     df = df.sort_values("DATE").reset_index(drop=True)
 
     return df
+
 
 # Membaca dataset secara otomatis
 try:
@@ -93,7 +86,9 @@ except FileNotFoundError:
     )
     st.stop()
 
-        st.sidebar.header("Filter Data")
+
+# Filter Data
+st.sidebar.header("Filter Data")
 
 # Rentang tanggal
 min_date = df["DATE"].min().date()
@@ -124,7 +119,7 @@ if filtered_df.empty:
     st.warning("Tidak ada data pada periode yang dipilih.")
     st.stop()
 
-    st.header("📊 Ringkasan Kondisi Cuaca")
+st.header("📊 Ringkasan Kondisi Cuaca")
 
 avg_temp = filtered_df["T2M"].mean()
 
