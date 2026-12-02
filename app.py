@@ -130,6 +130,7 @@ filtered_df = df[
 
 st.divider()
 
+
 # ==========================================
 # ANALISIS VARIABEL METEOROLOGI HARIAN
 # ==========================================
@@ -138,10 +139,11 @@ st.header("📊 Analisis Variabel Meteorologi Harian")
 
 st.caption(
     "Pilih salah satu variabel untuk melihat pola perubahan "
-    "harian, ringkasan statistik, dan hasil analisisnya."
+    "harian, kecenderungan 14 hari, dan perbandingan dengan "
+    "rata-rata selama periode pengamatan."
 )
 
-# Pilihan lima variabel dalam satu baris
+# Pilihan lima variabel
 selected_variable = st.radio(
     "Pilih Variabel:",
     [
@@ -208,6 +210,7 @@ variable_info = {
 # Mengambil informasi variabel terpilih
 info = variable_info[selected_variable]
 column = info["column"]
+unit = info["unit"]
 
 # Memastikan data tersedia
 if filtered_df.empty:
@@ -216,40 +219,95 @@ if filtered_df.empty:
 
 else:
 
-    # Membuat grafik harian
+    # Menyiapkan data analisis
+    analysis_df = filtered_df.copy()
+
+    # Menghitung Moving Average 14 Hari
+    analysis_df["MA14"] = (
+        analysis_df[column]
+        .rolling(window=14)
+        .mean()
+    )
+
+    # Menghitung statistik
+    average = analysis_df[column].mean()
+    maximum = analysis_df[column].max()
+    minimum = analysis_df[column].min()
+
+    max_date = analysis_df.loc[
+        analysis_df[column].idxmax(), "DATE"
+    ]
+
+    min_date = analysis_df.loc[
+        analysis_df[column].idxmin(), "DATE"
+    ]
+
+    # ==========================================
+    # MEMBUAT GRAFIK
+    # ==========================================
+
+    fig = go.Figure()
+
+    # Data harian
     if selected_variable == "Curah Hujan":
 
-        fig = px.bar(
-            filtered_df,
-            x="DATE",
-            y=column,
-            title=info["title"],
-            labels={
-                "DATE": "Tanggal",
-                column: info["y_label"]
-            },
-            color_discrete_sequence=[info["color"]]
+        fig.add_trace(
+            go.Bar(
+                x=analysis_df["DATE"],
+                y=analysis_df[column],
+                name="Curah Hujan Harian",
+                marker_color=info["color"],
+                opacity=0.65
+            )
         )
 
     else:
 
-        fig = px.line(
-            filtered_df,
-            x="DATE",
-            y=column,
-            title=info["title"],
-            labels={
-                "DATE": "Tanggal",
-                column: info["y_label"]
-            },
-            color_discrete_sequence=[info["color"]]
+        fig.add_trace(
+            go.Scatter(
+                x=analysis_df["DATE"],
+                y=analysis_df[column],
+                mode="lines",
+                name="Data Harian",
+                line=dict(
+                    color=info["color"],
+                    width=1
+                )
+            )
         )
 
+    # Moving Average 14 Hari
+    fig.add_trace(
+        go.Scatter(
+            x=analysis_df["DATE"],
+            y=analysis_df["MA14"],
+            mode="lines",
+            name="Moving Average 14 Hari",
+            line=dict(
+                color="#B22222",
+                width=3
+            )
+        )
+    )
+
+    # Garis rata-rata seluruh periode
+    fig.add_hline(
+        y=average,
+        line_dash="dash",
+        line_color="#333333",
+        annotation_text=f"Rata-rata: {average:.2f} {unit}",
+        annotation_position="top left"
+    )
+
+    # Pengaturan tampilan grafik
     fig.update_layout(
-        hovermode="x unified",
+        title=info["title"],
         xaxis_title="Tanggal",
         yaxis_title=info["y_label"],
-        template="plotly_white"
+        hovermode="x unified",
+        template="plotly_white",
+        legend_title="Keterangan",
+        height=500
     )
 
     st.plotly_chart(
@@ -257,25 +315,19 @@ else:
         use_container_width=True
     )
 
-    # Menghitung statistik
-    average = filtered_df[column].mean()
-    maximum = filtered_df[column].max()
-    minimum = filtered_df[column].min()
+    st.caption(
+        "Catatan: MA14 menghitung rata-rata bergerak dari "
+        "14 hari pengamatan. Karena itu, garis MA14 baru "
+        "muncul setelah tersedia 14 hari data."
+    )
 
-    max_date = filtered_df.loc[
-        filtered_df[column].idxmax(), "DATE"
-    ]
+    # ==========================================
+    # RINGKASAN STATISTIK
+    # ==========================================
 
-    min_date = filtered_df.loc[
-        filtered_df[column].idxmin(), "DATE"
-    ]
-
-    # Menampilkan ringkasan statistik
     st.subheader("Ringkasan Statistik")
 
     col1, col2, col3 = st.columns(3)
-
-    unit = info["unit"]
 
     col1.metric(
         "Rata-rata",
@@ -292,7 +344,10 @@ else:
         f"{minimum:.2f} {unit}"
     )
 
-    # Kesimpulan
+    # ==========================================
+    # KESIMPULAN
+    # ==========================================
+
     st.markdown("**Kesimpulan:**")
 
     st.write(
@@ -307,7 +362,10 @@ else:
         """
     )
 
-    # Rekomendasi masing-masing variabel
+    # ==========================================
+    # REKOMENDASI
+    # ==========================================
+
     recommendations = {
         "Suhu": (
             "Perhatikan perubahan suhu harian untuk memahami "
