@@ -32,7 +32,7 @@ st.divider()
 DATA_PATH = (
     Path(__file__).parent
     / "data"
-    / "(Kalimantan Palangka Raya) POWER_Point_Daily_20251101_20261031_002d21S_113d91E_LST (1).csv"
+    / "(Kalimantan Palangka Raya) POWER_Point_Daily_20251101_20261031_002d21S_113d91E_LST.csv"
 )
 
 @st.cache_data
