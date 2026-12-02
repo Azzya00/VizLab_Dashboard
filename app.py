@@ -372,18 +372,16 @@ else:
 
     recommendations = {
         "Suhu": (
-            "Pertimbangkan penjadwalan acara outdoor pada pagi atau sore hari serta sediakan area teduh dan air minum yang cukup, terutama saat suhu udara meningkat."
-            "kecenderungan kondisi termal di Palangka Raya."
+            "Pertimbangkan penjadwalan acara outdoor pada pagi atau sore hari serta sediakan" 
+            "area teduh dan air minum yang cukup, terutama saat suhu udara meningkat."
         ),
 
         "Kelembapan": (
-            "Amati perubahan kelembapan untuk memahami kondisi "
-            "udara dan keterkaitannya dengan variabel cuaca lain."
+            "Pilih lokasi acara dengan sirkulasi udara yang baik dan area teduh, terutama saat kelembapan udara tinggi, untuk menjaga kenyamanan peserta."
         ),
 
         "Tekanan Udara": (
-            "Perhatikan perubahan tekanan udara sebagai salah satu "
-            "indikator dinamika kondisi atmosfer."
+            "Gunakan informasi perubahan tekanan udara sebagai pertimbangan pendukung dan kombinasikan dengan kondisi suhu, kelembapan, angin, serta curah hujan saat merencanakan acara outdoor. "
         ),
 
         "Kecepatan Angin": (
