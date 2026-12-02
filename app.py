@@ -1022,85 +1022,11 @@ st.info(
     "karena dapat memengaruhi total curah hujan bulanan."
 )
 
-st.subheader("Total Curah Hujan Bulanan")
-
-fig_monthly_rain = px.bar(
-    monthly_df,
-    x="Bulan",
-    y="PRECTOTCORR",
-    text_auto=".1f",
-    labels={
-        "Bulan": "Bulan",
-        "PRECTOTCORR": "Total Curah Hujan (mm)"
-    },
-    title="Akumulasi Curah Hujan Setiap Bulan",
-    color="PRECTOTCORR",
-    color_continuous_scale="Blues"
-)
-
-fig_monthly_rain.update_layout(
-    template="plotly_white",
-    height=450,
-    xaxis_title="Bulan",
-    yaxis_title="Total Curah Hujan (mm)",
-    coloraxis_showscale=False
-)
-
-st.plotly_chart(
-    fig_monthly_rain,
-    use_container_width=True
-)
-
-
-st.divider()
-
-st.header("🔥 Korelasi Antarvariabel Meteorologi")
-
-corr_matrix = filtered_df[
-    [
-        "T2M",
-        "RH2M",
-        "PS",
-        "WS2M",
-        "PRECTOTCORR"
-    ]
-].corr(method="pearson")
-
-fig5 = px.imshow(
-    corr_matrix,
-    text_auto=".2f",
-    color_continuous_scale="RdBu_r",
-    zmin=-1,
-    zmax=1,
-    title="Correlation Heatmap Variabel Meteorologi"
-)
-
-fig5.update_layout(
-    template="plotly_white"
-)
-
-st.plotly_chart(fig5, use_container_width=True)
-
-st.markdown("**Kesimpulan:**")
-
-st.write(
-    """
-    Correlation heatmap memperlihatkan arah dan kekuatan
-    hubungan linear antarvariabel meteorologi.
-
-    Nilai mendekati 1 menunjukkan hubungan positif kuat,
-    nilai mendekati -1 menunjukkan hubungan negatif kuat,
-    sedangkan nilai mendekati 0 menunjukkan hubungan
-    linear yang lemah.
-    """
-)
-
-st.info(
-    "Rekomendasi: Variabel dengan korelasi yang relatif "
-    "kuat dapat diprioritaskan untuk analisis lanjutan. "
-    "Namun, korelasi tidak membuktikan sebab-akibat dan "
-    "tidak selalu menunjukkan hubungan non-linear."
-)
+# Menghitung statistik umum
+avg_temp = filtered_df["T2M"].mean()
+avg_humidity = filtered_df["RH2M"].mean()
+total_rain = filtered_df["PRECTOTCORR"].sum()
+rainy_days = (filtered_df["PRECTOTCORR"] > 0).sum()
 
 st.divider()
 
