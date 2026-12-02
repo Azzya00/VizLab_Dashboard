@@ -87,37 +87,48 @@ except FileNotFoundError:
     st.stop()
 
 
-# Filter Data
-st.sidebar.header("Filter Data")
 
-# Rentang tanggal
+# Filter Periode Pengamatan
+st.subheader("🗓️ Filter Periode Pengamatan")
+
 min_date = df["DATE"].min().date()
 max_date = df["DATE"].max().date()
 
-date_range = st.sidebar.date_input(
-    "Pilih Periode Pengamatan",
-    value=(min_date, max_date),
-    min_value=min_date,
-    max_value=max_date
-)
+# Membuat dua kolom untuk kalender
+filter_col1, filter_col2 = st.columns(2)
 
-if isinstance(date_range, (tuple, list)) and len(date_range) == 2:
+with filter_col1:
+    start_date = st.date_input(
+        "Tanggal Mulai",
+        value=min_date,
+        min_value=min_date,
+        max_value=max_date,
+        format="DD/MM/YYYY"
+    )
 
-    start_date, end_date = date_range
+with filter_col2:
+    end_date = st.date_input(
+        "Tanggal Akhir",
+        value=max_date,
+        min_value=min_date,
+        max_value=max_date,
+        format="DD/MM/YYYY"
+    )
 
-    filtered_df = df[
-        (df["DATE"].dt.date >= start_date) &
-        (df["DATE"].dt.date <= end_date)
-    ]
-
-else:
-
-    filtered_df = df.copy()
-
-
-if filtered_df.empty:
-    st.warning("Tidak ada data pada periode yang dipilih.")
+# Memastikan rentang tanggal valid
+if start_date > end_date:
+    st.warning(
+        "Tanggal mulai tidak boleh melebihi tanggal akhir."
+    )
     st.stop()
+
+# Memfilter dataset berdasarkan tanggal
+filtered_df = df[
+    (df["DATE"].dt.date >= start_date) &
+    (df["DATE"].dt.date <= end_date)
+]
+
+st.divider()
 
 st.header("📊 Ringkasan Kondisi Cuaca")
 
