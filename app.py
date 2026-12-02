@@ -1115,6 +1115,246 @@ rainy_days = (filtered_df["PRECTOTCORR"] > 0).sum()
 
 st.divider()
 
+
+# ==========================================
+# PERBANDINGAN KARAKTERISTIK CUACA ANTARBULAN
+# ==========================================
+
+st.header("📊 Perbandingan Karakteristik Cuaca Antarbulan")
+
+st.caption(
+    "Pilih dua bulan untuk membandingkan karakteristik "
+    "meteorologi berdasarkan data historis."
+)
+
+# Menyalin data hasil filter
+comparison_df = filtered_df.copy()
+
+# Membuat kolom periode bulan
+comparison_df["Bulan"] = (
+    comparison_df["DATE"].dt.to_period("M")
+)
+
+# Mengambil daftar bulan yang tersedia
+available_months = sorted(
+    comparison_df["Bulan"].unique()
+)
+
+month_options = [
+    str(month) for month in available_months
+]
+
+if len(month_options) < 2:
+
+    st.warning(
+        "Pilih periode pengamatan yang mencakup "
+        "minimal dua bulan untuk melakukan perbandingan."
+    )
+
+else:
+
+    # Pilihan dua bulan
+    col1, col2 = st.columns(2)
+
+    with col1:
+        month_1 = st.selectbox(
+            "Pilih Bulan Pertama",
+            month_options,
+            index=0
+        )
+
+    with col2:
+        month_2 = st.selectbox(
+            "Pilih Bulan Kedua",
+            month_options,
+            index=1
+        )
+
+    if month_1 == month_2:
+
+        st.warning(
+            "Silakan pilih dua bulan yang berbeda."
+        )
+
+    else:
+
+        # Mengambil data masing-masing bulan
+        data_1 = comparison_df[
+            comparison_df["Bulan"].astype(str) == month_1
+        ]
+
+        data_2 = comparison_df[
+            comparison_df["Bulan"].astype(str) == month_2
+        ]
+
+        # Menghitung statistik setiap bulan
+        comparison_result = pd.DataFrame({
+            "Variabel": [
+                "Suhu",
+                "Kelembapan",
+                "Kecepatan Angin",
+                "Curah Hujan",
+                "Hari Hujan"
+            ],
+
+            month_1: [
+                data_1["T2M"].mean(),
+                data_1["RH2M"].mean(),
+                data_1["WS2M"].mean(),
+                data_1["PRECTOTCORR"].sum(),
+                (data_1["PRECTOTCORR"] > 0).sum()
+            ],
+
+            month_2: [
+                data_2["T2M"].mean(),
+                data_2["RH2M"].mean(),
+                data_2["WS2M"].mean(),
+                data_2["PRECTOTCORR"].sum(),
+                (data_2["PRECTOTCORR"] > 0).sum()
+            ]
+        })
+
+        # ==========================================
+        # GRAFIK PERBANDINGAN
+        # ==========================================
+
+        st.subheader("Grafik Perbandingan")
+
+        # Setiap variabel memiliki satuan berbeda,
+        # sehingga ditampilkan dalam grafik terpisah.
+
+        chart_variables = [
+            {
+                "name": "Suhu",
+                "unit": "°C",
+                "color": "#E76F51"
+            },
+            {
+                "name": "Kelembapan",
+                "unit": "%",
+                "color": "#2A9D8F"
+            },
+            {
+                "name": "Kecepatan Angin",
+                "unit": "m/s",
+                "color": "#8D6EAA"
+            },
+            {
+                "name": "Curah Hujan",
+                "unit": "mm",
+                "color": "#457B9D"
+            },
+            {
+                "name": "Hari Hujan",
+                "unit": "hari",
+                "color": "#F4A261"
+            }
+        ]
+
+        for item in chart_variables:
+
+            variable = item["name"]
+
+            chart_df = pd.DataFrame({
+                "Bulan": [month_1, month_2],
+                "Nilai": [
+                    comparison_result.loc[
+                        comparison_result["Variabel"] == variable,
+                        month_1
+                    ].iloc[0],
+                    comparison_result.loc[
+                        comparison_result["Variabel"] == variable,
+                        month_2
+                    ].iloc[0]
+                ]
+            })
+
+            fig_comparison = px.bar(
+                chart_df,
+                x="Bulan",
+                y="Nilai",
+                text_auto=".2f",
+                title=f"Perbandingan {variable}",
+                color_discrete_sequence=[item["color"]]
+            )
+
+            fig_comparison.update_layout(
+                template="plotly_white",
+                height=350,
+                xaxis_title="Bulan",
+                yaxis_title=f"{variable} ({item['unit']})",
+                showlegend=False
+            )
+
+            st.plotly_chart(
+                fig_comparison,
+                use_container_width=True
+            )
+
+        # ==========================================
+        # TABEL PERBANDINGAN
+        # ==========================================
+
+        st.subheader("Tabel Perbandingan")
+
+        st.dataframe(
+            comparison_result.set_index("Variabel").round(2),
+            use_container_width=True
+        )
+
+        # ==========================================
+        # RINGKASAN PERBANDINGAN
+        # ==========================================
+
+        st.subheader("Ringkasan Perbandingan")
+
+        for variable in [
+            "Suhu",
+            "Kelembapan",
+            "Kecepatan Angin",
+            "Curah Hujan",
+            "Hari Hujan"
+        ]:
+
+            value_1 = comparison_result.loc[
+                comparison_result["Variabel"] == variable,
+                month_1
+            ].iloc[0]
+
+            value_2 = comparison_result.loc[
+                comparison_result["Variabel"] == variable,
+                month_2
+            ].iloc[0]
+
+            if value_1 > value_2:
+                result = month_1
+                difference = value_1 - value_2
+
+            elif value_2 > value_1:
+                result = month_2
+                difference = value_2 - value_1
+
+            else:
+                result = "Kedua bulan memiliki nilai yang sama"
+                difference = 0
+
+            st.write(
+                f"**{variable}:** {result} "
+                f"memiliki nilai lebih tinggi dengan "
+                f"selisih {difference:.2f}."
+                if difference > 0
+                else f"**{variable}:** Kedua bulan memiliki nilai yang sama."
+            )
+
+        st.caption(
+            "Catatan: Perbandingan ini menggambarkan perbedaan "
+            "data historis, bukan prediksi kondisi cuaca pada "
+            "bulan yang sama di tahun berikutnya."
+        )
+
+st.divider()
+
+
 st.header("📝 Kesimpulan dan Rekomendasi Umum")
 
 st.markdown("### Kesimpulan")
