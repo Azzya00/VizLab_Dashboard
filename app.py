@@ -655,20 +655,27 @@ heatmap_df = heatmap_df.rename(
     columns=correlation_labels
 )
 
-fig_heatmap = px.imshow(
-    heatmap_df,
-    text_auto=".2f",
-    color_continuous_scale="RdBu_r",
-    zmin=-1,
-    zmax=1,
-    aspect="auto",
-    title="Korelasi Spearman Antarvariabel"
+
+fig_heatmap = go.Figure(
+    data=go.Heatmap(
+        z=heatmap_df.values,
+        x=heatmap_df.columns,
+        y=heatmap_df.index,
+        text=heatmap_df.values,
+        texttemplate="%{text:.2f}",
+        colorscale="RdBu",
+        zmin=-1,
+        zmax=1,
+        colorbar_title="Korelasi"
+    )
 )
 
 fig_heatmap.update_layout(
+    title="Korelasi Spearman Antarvariabel",
     template="plotly_white",
     height=500,
-    coloraxis_colorbar_title="Korelasi"
+    xaxis_title="Variabel",
+    yaxis_title="Variabel"
 )
 
 st.plotly_chart(
@@ -683,35 +690,152 @@ st.caption(
 )
 
 
+
 # ==========================================
-# ANALISIS POLA CUACA BULANAN
+# ANALISIS CURAH HUJAN BULANAN
 # ==========================================
 
-st.header("📅 Analisis Pola Cuaca Bulanan")
+st.header("🌧️ Analisis Curah Hujan Bulanan")
 
 st.caption(
-    "Analisis ini menyajikan perubahan kondisi cuaca "
-    "berdasarkan bulan selama periode pengamatan "
-    "November 2025 hingga Oktober 2026."
+    "Grafik membandingkan total akumulasi curah hujan "
+    "dan rata-rata curah hujan harian pada setiap bulan."
 )
 
-# Mengelompokkan data berdasarkan bulan
-monthly_df = (
+# Menghitung total dan rata-rata curah hujan per bulan
+monthly_rain = (
     filtered_df
-    .set_index("DATE")
+    .set_index("DATE")["PRECTOTCORR"]
     .resample("MS")
-    .agg({
-        "PRECTOTCORR": "sum",
-        "T2M": "mean",
-        "RH2M": "mean",
-        "WS2M": "mean",
-        "PS": "mean"
-    })
+    .agg(["sum", "mean", "count"])
     .reset_index()
 )
 
-# Membuat label bulan
-monthly_df["Bulan"] = monthly_df["DATE"].dt.strftime("%b %Y")
+monthly_rain.columns = [
+    "Bulan",
+    "Total_Curah_Hujan",
+    "Rata_Rata_Harian",
+    "Jumlah_Hari"
+]
+
+monthly_rain["Label_Bulan"] = (
+    monthly_rain["Bulan"].dt.strftime("%b %Y")
+)
+
+if monthly_rain.empty:
+
+    st.warning("Data curah hujan tidak tersedia.")
+
+else:
+
+    # Membuat grafik dengan dua sumbu Y
+    fig3 = go.Figure()
+
+    # Batang: total curah hujan bulanan
+    fig3.add_trace(
+        go.Bar(
+            x=monthly_rain["Label_Bulan"],
+            y=monthly_rain["Total_Curah_Hujan"],
+            name="Total Curah Hujan",
+            marker_color="#457B9D",
+            yaxis="y"
+        )
+    )
+
+    # Garis: rata-rata curah hujan harian
+    fig3.add_trace(
+        go.Scatter(
+            x=monthly_rain["Label_Bulan"],
+            y=monthly_rain["Rata_Rata_Harian"],
+            name="Rata-rata Curah Hujan Harian",
+            mode="lines+markers",
+            line=dict(
+                color="#E76F51",
+                width=3
+            ),
+            marker=dict(size=8),
+            yaxis="y2"
+        )
+    )
+
+    fig3.update_layout(
+        title="Total dan Rata-rata Curah Hujan Bulanan",
+        template="plotly_white",
+        height=500,
+        hovermode="x unified",
+        xaxis=dict(
+            title="Bulan"
+        ),
+        yaxis=dict(
+            title="Total Curah Hujan (mm)",
+            side="left"
+        ),
+        yaxis2=dict(
+            title="Rata-rata Curah Hujan Harian (mm/hari)",
+            overlaying="y",
+            side="right",
+            showgrid=False
+        ),
+        legend=dict(
+            title="Keterangan"
+        )
+    )
+
+    st.plotly_chart(
+        fig3,
+        use_container_width=True
+    )
+
+    # ==========================================
+    # RINGKASAN CURAH HUJAN BULANAN
+    # ==========================================
+
+    st.subheader("Ringkasan Curah Hujan Bulanan")
+
+    wettest = monthly_rain.loc[
+        monthly_rain["Total_Curah_Hujan"].idxmax()
+    ]
+
+    driest = monthly_rain.loc[
+        monthly_rain["Total_Curah_Hujan"].idxmin()
+    ]
+
+    col1, col2 = st.columns(2)
+
+    col1.metric(
+        "Total Hujan Tertinggi",
+        f"{wettest['Total_Curah_Hujan']:.2f} mm",
+        wettest["Label_Bulan"]
+    )
+
+    col2.metric(
+        "Total Hujan Terendah",
+        f"{driest['Total_Curah_Hujan']:.2f} mm",
+        driest["Label_Bulan"]
+    )
+
+    st.markdown("**Kesimpulan:**")
+
+    st.write(
+        f"""
+        Akumulasi curah hujan tertinggi terjadi pada
+        {wettest['Label_Bulan']} sebesar
+        {wettest['Total_Curah_Hujan']:.2f} mm.
+
+        Sementara itu, akumulasi curah hujan terendah terjadi pada
+        {driest['Label_Bulan']} sebesar
+        {driest['Total_Curah_Hujan']:.2f} mm.
+        """
+    )
+
+    st.caption(
+        "Catatan: Rata-rata curah hujan harian dihitung dari "
+        "total curah hujan dibagi jumlah hari yang memiliki "
+        "data pada bulan tersebut. Bulan dengan jumlah hari "
+        "pengamatan berbeda perlu dibandingkan secara hati-hati."
+    )
+
+st.divider()
 
 st.header("📈 Distribusi Curah Hujan Harian")
 
