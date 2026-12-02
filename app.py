@@ -3,6 +3,7 @@ import pandas as pd
 import numpy as np
 import plotly.express as px
 import plotly.graph_objects as go
+from pathlib import Path
 
 from scipy.stats import pearsonr
 
@@ -25,13 +26,30 @@ Palangka Raya berdasarkan data NASA POWER.
 st.divider()
 
 
+# Memasukan Dataset
+DATA_PATH = (
+    Path(__file__).parent
+    / "data"
+    / "(Kalimantan Palangka Raya) POWER_Point_Daily_20251101_20261031_002d21S_113d91E_LST.csv"
+)
+
 @st.cache_data
-def load_data(file):
+def load_data():
 
-    # Membaca CSV NASA POWER
-    df = pd.read_csv(file, skiprows=13)
+    # Membaca dataset secara otomatis
+    DATA_PATH = (
+    Path(__file__).parent
+    / "data"
+    / "weather_palangka_raya.csv"
+)
 
-    # Memastikan kolom meteorologi bertipe numerik
+@st.cache_data
+def load_data():
+
+    # Membaca CSV dan melewati 13 baris metadata
+    df = pd.read_csv(DATA_PATH, skiprows=13)
+
+    # Variabel meteorologi
     variables = [
         "T2M",
         "RH2M",
@@ -40,48 +58,40 @@ def load_data(file):
         "PRECTOTCORR"
     ]
 
+    # Konversi tipe data
     for col in variables:
         df[col] = pd.to_numeric(
             df[col], errors="coerce"
         )
 
-    # Mengubah kode missing value menjadi NaN
+    # Mengubah missing value -999 menjadi NaN
     df = df.replace(-999, np.nan)
 
-    # Membuat tanggal berdasarkan YEAR dan DOY
+    # Membuat kolom tanggal dari YEAR dan DOY
     df["DATE"] = pd.to_datetime(
         df["YEAR"].astype(int).astype(str)
         + df["DOY"].astype(int).astype(str).str.zfill(3),
         format="%Y%j"
     )
 
-    # Menghapus baris dengan data meteorologi tidak lengkap
+    # Menghapus data yang tidak lengkap
     df = df.dropna(subset=variables)
 
-    # Mengurutkan data
+    # Mengurutkan data berdasarkan tanggal
     df = df.sort_values("DATE").reset_index(drop=True)
 
     return df
 
-# Upload dataset
-uploaded_file = st.sidebar.file_uploader(
-    "Upload Dataset CSV",
-    type=["csv"]
-)
+# Membaca dataset secara otomatis
+try:
+    df = load_data()
 
-if uploaded_file is not None:
-
-    df = load_data(uploaded_file)
-
-else:
-
-    try:
-        df = load_data("data/weather_palangka_raya.csv")
-
-    except FileNotFoundError:
-
-        st.warning("Silakan upload dataset CSV terlebih dahulu.")
-        st.stop()
+except FileNotFoundError:
+    st.error(
+        "Dataset tidak ditemukan. "
+        "Pastikan CSV berada di folder data."
+    )
+    st.stop()
 
         st.sidebar.header("Filter Data")
 
