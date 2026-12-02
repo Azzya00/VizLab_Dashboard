@@ -689,8 +689,6 @@ st.caption(
     "dan mendekati 0 menunjukkan hubungan monotonik yang lemah."
 )
 
-
-
 # ==========================================
 # ANALISIS CURAH HUJAN BULANAN
 # ==========================================
@@ -836,6 +834,137 @@ else:
     )
 
 st.divider()
+
+
+# ==========================================
+# ANALISIS JUMLAH HARI HUJAN BULANAN
+# ==========================================
+
+st.header("🌧️ Analisis Jumlah Hari Hujan Bulanan")
+
+st.caption(
+    "Grafik menunjukkan jumlah hari dengan curah hujan "
+    "lebih dari 0 mm pada setiap bulan."
+)
+
+# Menentukan hari hujan
+rain_data = filtered_df.copy()
+
+rain_data["Hari_Hujan"] = (
+    rain_data["PRECTOTCORR"] > 0
+).astype(int)
+
+# Menghitung jumlah hari hujan dan hari pengamatan
+monthly_rainy_days = (
+    rain_data
+    .set_index("DATE")
+    .resample("MS")
+    .agg({
+        "Hari_Hujan": "sum",
+        "PRECTOTCORR": "count"
+    })
+    .reset_index()
+)
+
+monthly_rainy_days.columns = [
+    "Bulan",
+    "Jumlah_Hari_Hujan",
+    "Jumlah_Hari_Pengamatan"
+]
+
+monthly_rainy_days["Label_Bulan"] = (
+    monthly_rainy_days["Bulan"].dt.strftime("%b %Y")
+)
+
+if monthly_rainy_days.empty:
+
+    st.warning("Data hari hujan tidak tersedia.")
+
+else:
+
+    # Membuat grafik jumlah hari hujan
+    fig_rainy_days = px.bar(
+        monthly_rainy_days,
+        x="Label_Bulan",
+        y="Jumlah_Hari_Hujan",
+        text="Jumlah_Hari_Hujan",
+        title="Jumlah Hari Hujan Setiap Bulan",
+        labels={
+            "Label_Bulan": "Bulan",
+            "Jumlah_Hari_Hujan": "Jumlah Hari Hujan"
+        },
+        color="Jumlah_Hari_Hujan",
+        color_continuous_scale="Blues"
+    )
+
+    fig_rainy_days.update_traces(
+        textposition="outside"
+    )
+
+    fig_rainy_days.update_layout(
+        template="plotly_white",
+        height=450,
+        xaxis_title="Bulan",
+        yaxis_title="Jumlah Hari Hujan",
+        coloraxis_showscale=False
+    )
+
+    st.plotly_chart(
+        fig_rainy_days,
+        use_container_width=True
+    )
+
+    # ==========================================
+    # RINGKASAN HARI HUJAN
+    # ==========================================
+
+    most_rainy = monthly_rainy_days.loc[
+        monthly_rainy_days["Jumlah_Hari_Hujan"].idxmax()
+    ]
+
+    least_rainy = monthly_rainy_days.loc[
+        monthly_rainy_days["Jumlah_Hari_Hujan"].idxmin()
+    ]
+
+    st.subheader("Ringkasan Hari Hujan")
+
+    col1, col2 = st.columns(2)
+
+    col1.metric(
+        "Hari Hujan Terbanyak",
+        f"{int(most_rainy['Jumlah_Hari_Hujan'])} hari",
+        most_rainy["Label_Bulan"]
+    )
+
+    col2.metric(
+        "Hari Hujan Paling Sedikit",
+        f"{int(least_rainy['Jumlah_Hari_Hujan'])} hari",
+        least_rainy["Label_Bulan"]
+    )
+
+    st.markdown("**Kesimpulan:**")
+
+    st.write(
+        f"""
+        Jumlah hari hujan terbanyak terjadi pada
+        {most_rainy['Label_Bulan']}, yaitu sebanyak
+        {int(most_rainy['Jumlah_Hari_Hujan'])} hari.
+
+        Sementara itu, jumlah hari hujan paling sedikit terjadi
+        pada {least_rainy['Label_Bulan']}, yaitu sebanyak
+        {int(least_rainy['Jumlah_Hari_Hujan'])} hari.
+        """
+    )
+
+    st.caption(
+        "Catatan: Hari hujan didefinisikan sebagai hari dengan "
+        "PRECTOTCORR lebih dari 0 mm. Jumlah hari pengamatan "
+        "dapat berbeda antarbulan, sehingga perlu diperhatikan "
+        "saat membandingkan hasil."
+    )
+
+st.divider()
+
 
 st.header("📈 Distribusi Curah Hujan Harian")
 
