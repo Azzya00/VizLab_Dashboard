@@ -682,71 +682,36 @@ st.caption(
     "dan mendekati 0 menunjukkan hubungan monotonik yang lemah."
 )
 
-st.header("🌧️ Analisis Curah Hujan Bulanan")
 
-monthly_rain = (
+# ==========================================
+# ANALISIS POLA CUACA BULANAN
+# ==========================================
+
+st.header("📅 Analisis Pola Cuaca Bulanan")
+
+st.caption(
+    "Analisis ini menyajikan perubahan kondisi cuaca "
+    "berdasarkan bulan selama periode pengamatan "
+    "November 2025 hingga Oktober 2026."
+)
+
+# Mengelompokkan data berdasarkan bulan
+monthly_df = (
     filtered_df
-    .set_index("DATE")["PRECTOTCORR"]
+    .set_index("DATE")
     .resample("MS")
-    .sum()
+    .agg({
+        "PRECTOTCORR": "sum",
+        "T2M": "mean",
+        "RH2M": "mean",
+        "WS2M": "mean",
+        "PS": "mean"
+    })
     .reset_index()
 )
 
-monthly_rain.columns = [
-    "Bulan",
-    "Total_Curah_Hujan"
-]
-
-fig3 = px.bar(
-    monthly_rain,
-    x="Bulan",
-    y="Total_Curah_Hujan",
-    text_auto=".2f",
-    title="Total Curah Hujan Bulanan",
-    labels={
-        "Bulan": "Periode",
-        "Total_Curah_Hujan": "Curah Hujan (mm)"
-    }
-)
-
-fig3.update_layout(
-    template="plotly_white"
-)
-
-st.plotly_chart(fig3, use_container_width=True)
-
-if not monthly_rain.empty:
-
-    wettest = monthly_rain.loc[
-        monthly_rain["Total_Curah_Hujan"].idxmax()
-    ]
-
-    driest = monthly_rain.loc[
-        monthly_rain["Total_Curah_Hujan"].idxmin()
-    ]
-
-    st.markdown("**Kesimpulan:**")
-
-    st.write(
-        f"""
-        Total curah hujan tertinggi terjadi pada
-        {wettest['Bulan'].strftime('%B %Y')}
-        sebesar {wettest['Total_Curah_Hujan']:.2f} mm.
-
-        Sementara itu, total curah hujan terendah terjadi pada
-        {driest['Bulan'].strftime('%B %Y')}
-        sebesar {driest['Total_Curah_Hujan']:.2f} mm.
-        """
-    )
-
-    st.info(
-        "Rekomendasi: Periode dengan curah hujan rendah "
-        "dapat menjadi perhatian dalam pemantauan ketersediaan "
-        "air dan kondisi lingkungan. Pemantauan lebih lanjut "
-        "diperlukan sebelum mengambil keputusan terkait air."
-    )
-
-    st.divider()
+# Membuat label bulan
+monthly_df["Bulan"] = monthly_df["DATE"].dt.strftime("%b %Y")
 
 st.header("📈 Distribusi Curah Hujan Harian")
 
@@ -785,6 +750,36 @@ st.info(
     "hujan harian. Nilai ekstrem juga perlu diperhatikan "
     "karena dapat memengaruhi total curah hujan bulanan."
 )
+
+st.subheader("Total Curah Hujan Bulanan")
+
+fig_monthly_rain = px.bar(
+    monthly_df,
+    x="Bulan",
+    y="PRECTOTCORR",
+    text_auto=".1f",
+    labels={
+        "Bulan": "Bulan",
+        "PRECTOTCORR": "Total Curah Hujan (mm)"
+    },
+    title="Akumulasi Curah Hujan Setiap Bulan",
+    color="PRECTOTCORR",
+    color_continuous_scale="Blues"
+)
+
+fig_monthly_rain.update_layout(
+    template="plotly_white",
+    height=450,
+    xaxis_title="Bulan",
+    yaxis_title="Total Curah Hujan (mm)",
+    coloraxis_showscale=False
+)
+
+st.plotly_chart(
+    fig_monthly_rain,
+    use_container_width=True
+)
+
 
 st.divider()
 
