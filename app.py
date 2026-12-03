@@ -372,27 +372,33 @@ else:
 
     recommendations = {
         "Suhu": (
-            "Juni-Agustus: Suhu relatif lebih rendah dan stabil, sehingga dapat dipertimbangkan untuk acara outdoor."
-            "September-Oktober: Suhu meningkat mendekati 30 °C. Pertimbangkan jadwal sore hari, area teduh, dan fasilitas air minum."
+            "Juni-Agustus: Suhu relatif lebih rendah dan stabil, sehingga dapat dipertimbangkan untuk acara outdoor. "
+            "September-Oktober: Suhu meningkat mendekati 30 °C. Pertimbangkan jadwal sore hari, area teduh, dan fasilitas air minum. "
             "November-Februari: Siapkan tenda atau lokasi indoor sebagai antisipasi apabila terjadi hujan." 
         ),
 
         "Kelembapan": (
-            "Pilih lokasi acara dengan sirkulasi udara yang baik dan area teduh, terutama saat kelembapan udara tinggi, untuk menjaga kenyamanan peserta."
+            "November-Juni: Kelembapan relatif tinggi. Perhatikan sirkulasi udara, kapasitas AC, serta perlindungan peralatan elektronik dan dekorasi. "
+            "Agustus-Oktober: Kelembapan cenderung lebih rendah. Periode ini dapat dipertimbangkan untuk acara outdoor dengan tetap memperhatikan suhu dan kebutuhan hidrasi. "
+            "Mei dan Desember-Januari: Berikan perlindungan ekstra pada dekorasi, tata rias, dan peralatan acara karena kelembapan relatif tinggi."
         ),
 
         "Tekanan Udara": (
-            "Gunakan informasi perubahan tekanan udara sebagai pertimbangan pendukung dan kombinasikan dengan kondisi suhu, kelembapan, angin, serta curah hujan saat merencanakan acara outdoor. "
+            "Juni-September: Tekanan udara cenderung lebih tinggi. Gunakan informasi ini sebagai pertimbangan pendukung dalam perencanaan acara outdoor. "
+            "November-Mei: Tekanan udara lebih berfluktuasi. Perhatikan kondisi variabel cuaca lainnya dan siapkan lokasi alternatif untuk acara outdoor. "
+            "Januari-Maret: Perhatikan perubahan kecepatan angin dan pastikan dekorasi serta perlengkapan outdoor terpasang dengan aman."
         ),
 
         "Kecepatan Angin": (
-            "Amati perubahan kecepatan angin untuk memahami pola "
-            "pergerakan udara selama periode pengamatan."
+            "Kondisi Angin Sangat Tenang (November - September): Dengan kecepatan angin di bawah 0,25 m/s (kategori calm / angin tenang), hampir seluruh periode tahunan sangat aman untuk pemasangan dekorasi luar ruang, backdrop, spanduk, balon udara, maupun operasional drone dokumentasi tanpa risiko gangguan angin kencang. "
+            "Antisipasi Peningkatan Angin (Akhir September - Oktober): Terjadi kenaikan kecepatan angin lebih dari 4 kali lipat dibanding rata-rata normal. Meskipun secara skala meteorologi masih tergolong sepoi ringan (light air), perencana acara tetap perlu memastikan pemberat tenda terpasang dengan baik, mengamankan dekorasi ringan (seperti kertas, kain tipis, atau rangkaian bunga tinggi), serta berhati-hati jika menggunakan efek khusus seperti confetti atau smoke/bubble machine di ruang terbuka agar arah sebarannya tetap terkendali. "
+            "Perhatikan Sirkulasi Udara Acara Outdoor (Juni - Juli): Karena angin berada di titik paling tenang (mendekati 0 m/s), area outdoor yang tertutup tembok atau kerumunan padat berpotensi terasa pengap pada siang hari. Pastikan tata letak booth atau panggung memiliki jalur ventilasi alami yang baik."
         ),
 
         "Curah Hujan": (
-            "Perhatikan hari dengan curah hujan tinggi dan periode "
-            "tanpa hujan untuk memahami pola distribusi hujan."
+            "Juli-Pertengahan Oktober: Curah hujan cenderung rendah. Periode ini dapat dipertimbangkan untuk acara outdoor, dengan tetap menyiapkan antisipasi cuaca. "
+            "November-Juni: Frekuensi dan intensitas hujan cenderung lebih tinggi. Pertimbangkan venue indoor atau sediakan tenda dan lokasi alternatif. "
+            "Maret: Terdapat penurunan intensitas hujan dibandingkan beberapa periode lainnya. Acara outdoor dapat dipertimbangkan dengan tetap menyiapkan rencana cadangan."
         )
     }
 
