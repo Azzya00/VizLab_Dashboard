@@ -408,7 +408,7 @@ else:
         ),
 
         "Kecepatan Angin": (
-            ""November - September: Dengan kecepatan angin di bawah 0,25 m/s (kategori calm / angin tenang), hampir seluruh periode tahunan sangat aman untuk pemasangan dekorasi luar ruang, backdrop, spanduk, balon udara, maupun operasional drone dokumentasi tanpa risiko gangguan angin kencang.\n"
+            "November - September: Dengan kecepatan angin di bawah 0,25 m/s (kategori calm / angin tenang), hampir seluruh periode tahunan sangat aman untuk pemasangan dekorasi luar ruang, backdrop, spanduk, balon udara, maupun operasional drone dokumentasi tanpa risiko gangguan angin kencang."
             "Antisipasi Peningkatan Angin (Akhir September - Oktober): Terjadi kenaikan kecepatan angin lebih dari 4 kali lipat dibanding rata-rata normal. Meskipun secara skala meteorologi masih tergolong sepoi ringan (light air), perencana acara tetap perlu memastikan pemberat tenda terpasang dengan baik, mengamankan dekorasi ringan (seperti kertas, kain tipis, atau rangkaian bunga tinggi), serta berhati-hati jika menggunakan efek khusus seperti confetti atau smoke/bubble machine di ruang terbuka agar arah sebarannya tetap terkendali. \n"
             "Perhatikan Sirkulasi Udara Acara Outdoor (Juni - Juli): Karena angin berada di titik paling tenang (mendekati 0 m/s), area outdoor yang tertutup tembok atau kerumunan padat berpotensi terasa pengap pada siang hari. Pastikan tata letak booth atau panggung memiliki jalur ventilasi alami yang baik."
         ),
