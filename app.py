@@ -772,19 +772,26 @@ else:
         ),
         yaxis=dict(
             title="Total Curah Hujan (mm)",
-            side="left"
+            side="left",
+            rangemode="tozero"  # Memaksa sumbu Y kiri mulai tepat dari 0
         ),
         yaxis2=dict(
             title="Rata-rata Curah Hujan Harian (mm/hari)",
             overlaying="y",
             side="right",
-            showgrid=False
+            showgrid=False,
+            rangemode="tozero"  # Menghilangkan angka negatif (-0.96)
         ),
         legend=dict(
-            title="Keterangan"
-        )
+            title="Keterangan",
+            orientation="h",    # Mengubah legenda menjadi horizontal
+            yanchor="bottom",
+            y=1.02,             # Meletakkan legenda di atas grafik (di bawah judul)
+            xanchor="right",
+            x=1
+        ),
+        margin=dict(t=100)      # Memberi ruang atas agar judul tidak bertabrakan dengan legenda
     )
-
     st.plotly_chart(
         fig3,
         use_container_width=True
