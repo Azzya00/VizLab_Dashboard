@@ -1124,44 +1124,277 @@ rainy_days = (filtered_df["PRECTOTCORR"] > 0).sum()
 
 st.divider()
 
-st.header("📝 Kesimpulan dan Rekomendasi Umum")
 
-st.markdown("### Kesimpulan")
+# ==========================================
+# PANDUAN REKOMENDASI KALENDER ACARA
+# ==========================================
 
-st.write(
-    f"""
-    Berdasarkan data meteorologi pada periode yang dipilih,
-    diperoleh rata-rata suhu sebesar {avg_temp:.2f} °C,
-    kelembapan sebesar {avg_humidity:.2f}%, dan
-    total curah hujan sebesar {total_rain:.2f} mm.
+st.header("📅 Panduan Rekomendasi Kalender Acara")
 
-    Jumlah hari hujan tercatat sebanyak {rainy_days} hari.
-
-    Hasil analisis menunjukkan karakteristik suhu,
-    kelembapan, dan curah hujan yang dapat diamati
-    melalui perubahan waktu, distribusi data,
-    serta hubungan antarvariabel.
-    """
+st.caption(
+    "Panduan perencanaan acara berdasarkan karakteristik "
+    "cuaca historis Palangka Raya selama periode pengamatan."
 )
 
-st.markdown("### Rekomendasi")
-
-st.write(
-    """
-    1. Melakukan pemantauan perubahan suhu secara berkala
-       menggunakan tren Moving Average.
-
-    2. Memperhatikan perubahan kelembapan untuk memahami
-       karakteristik kondisi atmosfer.
-
-    3. Memantau perubahan curah hujan bulanan untuk
-       mengidentifikasi periode dengan curah hujan rendah.
-
-    4. Melakukan analisis lanjutan terhadap hubungan
-       antarvariabel meteorologi untuk memperoleh
-       pemahaman yang lebih mendalam.
-    """
+# CATATAN PERIODE PENGAMATAN
+st.info(
+    "Rekomendasi berikut disusun berdasarkan data historis. "
+    "Kondisi cuaca pada tahun berikutnya dapat berbeda, "
+    "sehingga prakiraan cuaca tetap perlu diperiksa menjelang acara."
 )
+
+tab1, tab2, tab3, tab4 = st.tabs([
+    "🌤️ Outdoor Terbaik",
+    "⛅ Periode Transisi",
+    "🌧️ Perlu Diantisipasi",
+    "📋 Ringkasan"
+])
+
+
+# ==========================================
+# TAB 1: OUTDOOR TERBAIK
+# ==========================================
+
+with tab1:
+
+    st.subheader("Bulan yang Direkomendasikan untuk Outdoor")
+
+    st.caption(
+        "Periode dengan curah hujan relatif rendah berdasarkan "
+        "hasil pengamatan."
+    )
+
+    with st.container(border=True):
+
+        st.markdown("### Agustus")
+        st.markdown(
+            "**Bulan dengan curah hujan terendah**"
+        )
+
+        col1, col2 = st.columns(2)
+
+        with col1:
+            st.metric("Total Curah Hujan", "0,04 mm")
+
+        with col2:
+            st.metric("Hari Hujan", "2 hari")
+
+        st.markdown(
+            """
+            **Alasan Cuaca**
+
+            Curah hujan sangat rendah, dengan suhu rata-rata
+            berada di kisaran 26 °C.
+
+            **Panduan Venue dan Waktu**
+            - Lapangan, taman, dan area terbuka dapat dipertimbangkan.
+            - Jadwal acara lebih fleksibel, tetapi tetap periksa prakiraan cuaca.
+
+            **Dekorasi dan Logistik**
+            - Dekorasi outdoor dapat lebih leluasa direncanakan.
+            - Tetap sediakan area teduh dan air minum.
+            - Perhatikan keamanan instalasi dekorasi dan perlengkapan acara.
+            """
+        )
+
+    with st.container(border=True):
+
+        st.markdown("### Juli dan September")
+        st.markdown(
+            "**Curah hujan relatif rendah dengan penyesuaian suhu**"
+        )
+
+        st.markdown(
+            """
+            **Alasan Cuaca**
+
+            Curah hujan relatif minim. Namun, September menunjukkan
+            peningkatan suhu hingga mendekati 30 °C.
+
+            **Panduan Venue dan Waktu**
+            - Juli: Acara outdoor dapat dipertimbangkan dengan jadwal fleksibel.
+            - September: Utamakan jadwal sore hingga malam hari.
+
+            **Dekorasi dan Logistik**
+            - Sediakan kanopi atau area berteduh.
+            - Siapkan kipas pendingin dan tempat air minum.
+            - Pastikan tenda dan dekorasi terpasang dengan aman.
+            """
+        )
+
+
+# ==========================================
+# TAB 2: PERIODE TRANSISI
+# ==========================================
+
+with tab2:
+
+    st.subheader("Bulan dengan Kebutuhan Persiapan Tambahan")
+
+    st.caption(
+        "Periode yang memerlukan pertimbangan lebih lanjut "
+        "terhadap frekuensi dan intensitas hujan."
+    )
+
+    with st.container(border=True):
+
+        st.markdown("### Maret, Mei, dan Oktober")
+
+        st.markdown(
+            """
+            **Alasan Cuaca**
+
+            Ketiga bulan memiliki karakteristik curah hujan yang
+            perlu diperhatikan. Oktober mencatat frekuensi hari
+            hujan yang tinggi, meskipun didominasi hujan sangat ringan.
+
+            **Panduan Venue dan Waktu**
+            - Pertimbangkan venue semi-outdoor dengan akses ke ruang tertutup.
+            - Siapkan alternatif lokasi apabila hujan terjadi.
+            - Tentukan jadwal berdasarkan prakiraan cuaca menjelang acara.
+
+            **Dekorasi dan Logistik**
+            - Sediakan payung dan kanopi penghubung antararea.
+            - Lindungi dekorasi dan perlengkapan elektronik.
+            - Hindari penggunaan material yang mudah rusak terkena air.
+            """
+        )
+
+
+# ==========================================
+# TAB 3: PERIODE YANG PERLU DIANTISIPASI
+# ==========================================
+
+with tab3:
+
+    st.subheader("Bulan dengan Risiko Hujan Lebih Tinggi")
+
+    st.caption(
+        "Acara outdoor murni memerlukan persiapan ekstra "
+        "pada periode berikut."
+    )
+
+    with st.container(border=True):
+
+        st.markdown("### Desember dan April")
+        st.markdown(
+            "**Periode dengan akumulasi hujan tinggi**"
+        )
+
+        st.markdown(
+            """
+            **Alasan Cuaca**
+
+            Desember mencatat curah hujan tertinggi sebesar
+            395,69 mm. April juga menunjukkan akumulasi dan
+            frekuensi hujan dengan intensitas sedang hingga lebat
+            yang perlu diperhatikan.
+
+            **Panduan Venue dan Waktu**
+            - Prioritaskan gedung indoor atau area tertutup.
+            - Hindari penggunaan ruang terbuka tanpa perlindungan hujan.
+
+            **Dekorasi dan Logistik**
+            - Siapkan tenda tertutup apabila menggunakan area semi-outdoor.
+            - Gunakan alas lantai yang sesuai untuk mengantisipasi genangan.
+            - Lindungi sound system, instalasi listrik, dan dekorasi dari air.
+            - Pastikan sistem drainase lokasi berfungsi dengan baik.
+            """
+        )
+
+    with st.container(border=True):
+
+        st.markdown("### November, Januari, Februari, dan Juni")
+        st.markdown(
+            "**Frekuensi hujan dan kelembapan relatif tinggi**"
+        )
+
+        st.markdown(
+            """
+            **Alasan Cuaca**
+
+            Hujan tercatat cukup sering, sekitar 25–30 hari
+            dalam beberapa bulan pengamatan, disertai kelembapan
+            yang relatif tinggi.
+
+            **Panduan Venue dan Waktu**
+            - Pertimbangkan venue indoor atau semi-outdoor tertutup.
+            - Pastikan ruangan memiliki ventilasi dan sirkulasi udara baik.
+
+            **Dekorasi dan Logistik**
+            - Lindungi dekorasi bunga dan perlengkapan elektronik.
+            - Perhatikan kapasitas AC dan sirkulasi udara.
+            - Siapkan perlindungan tambahan untuk perlengkapan acara.
+            """
+        )
+
+
+# ==========================================
+# TAB 4: RINGKASAN KEPUTUSAN
+# ==========================================
+
+with tab4:
+
+    st.subheader("Ringkasan Rekomendasi Bulanan")
+
+    st.caption(
+        "Ringkasan pilihan periode, konsep venue, dan fokus "
+        "persiapan untuk membantu pengambilan keputusan."
+    )
+
+    summary_data = {
+        "Kategori": [
+            "Outdoor terbaik",
+            "Outdoor dengan penyesuaian",
+            "Periode transisi",
+            "Perlu dihindari untuk outdoor murni",
+            "Perlu dihindari untuk outdoor murni"
+        ],
+        "Bulan": [
+            "Agustus",
+            "Juli dan September",
+            "Maret, Mei, Oktober",
+            "Desember dan April",
+            "November, Januari, Februari, Juni"
+        ],
+        "Rekomendasi Venue": [
+            "Full outdoor",
+            "Outdoor dengan area teduh",
+            "Semi-outdoor / indoor",
+            "Indoor",
+            "Indoor / semi-outdoor tertutup"
+        ],
+        "Fokus Persiapan": [
+            "Area teduh dan air minum",
+            "Peneduh, kipas, dan air minum",
+            "Kanopi, payung, dan lokasi cadangan",
+            "Tenda tertutup, flooring, dan perlindungan listrik",
+            "Ventilasi, AC, dan perlindungan perlengkapan"
+        ]
+    }
+
+    summary_df = pd.DataFrame(summary_data)
+
+    st.dataframe(
+        summary_df,
+        use_container_width=True,
+        hide_index=True
+    )
+
+    st.divider()
+
+    st.markdown("**Hal yang perlu diperiksa menjelang hari pelaksanaan:**")
+
+    st.markdown(
+        """
+        - Prakiraan curah hujan dan potensi hujan harian.
+        - Suhu udara dan kebutuhan kenyamanan peserta.
+        - Kecepatan angin untuk keamanan tenda dan dekorasi.
+        - Kesiapan venue, akses lokasi, dan perlengkapan cadangan.
+        """
+    )
+
+st.divider()
 
 st.caption(
     "Sumber data: NASA POWER | Visualisasi Data | UNSIKA"
