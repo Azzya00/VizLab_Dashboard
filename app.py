@@ -86,6 +86,49 @@ except FileNotFoundError:
     )
     st.stop()
 
+    st.header("📊 Ringkasan Kondisi Cuaca")
+
+avg_temp = filtered_df["T2M"].mean()
+
+avg_humidity = filtered_df["RH2M"].mean()
+
+total_rain = filtered_df["PRECTOTCORR"].sum()
+
+rainy_days = (
+    filtered_df["PRECTOTCORR"] > 0
+).sum()
+
+avg_wind = filtered_df["WS2M"].mean()
+
+
+col1, col2, col3, col4, col5 = st.columns(5)
+
+col1.metric(
+    "Rata-rata Suhu",
+    f"{avg_temp:.2f} °C"
+)
+
+col2.metric(
+    "Kelembapan",
+    f"{avg_humidity:.2f} %"
+)
+
+col3.metric(
+    "Total Curah Hujan",
+    f"{total_rain:.2f} mm"
+)
+
+col4.metric(
+    "Hari Hujan",
+    f"{rainy_days} hari"
+)
+
+col5.metric(
+    "Kecepatan Angin",
+    f"{avg_wind:.2f} m/s"
+)
+
+st.divider()
 
 
 # Filter Periode Pengamatan
