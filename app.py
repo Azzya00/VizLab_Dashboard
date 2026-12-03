@@ -86,7 +86,7 @@ except FileNotFoundError:
     )
     st.stop()
 
-    # ==========================================
+# ==========================================
 # FILTER PERIODE PENGAMATAN (PINDAHKAN KE ATAS)
 # ==========================================
 st.subheader("🗓️ Filter Periode Pengamatan")
@@ -149,52 +149,6 @@ col2.metric("Kelembapan", f"{avg_humidity:.2f} %")
 col3.metric("Total Curah Hujan", f"{total_rain:.2f} mm")
 col4.metric("Hari Hujan", f"{rainy_days} hari")
 col5.metric("Kecepatan Angin", f"{avg_wind:.2f} m/s")
-
-st.divider()
-
-# Filter Periode Pengamatan
-st.subheader("🗓️ Filter Periode Pengamatan")
-
-min_date = df["DATE"].min().date()
-max_date = df["DATE"].max().date()
-
-# Membuat dua kolom untuk kalender
-filter_col1, filter_col2 = st.columns(2)
-
-with filter_col1:
-    start_date = st.date_input(
-        "Tanggal Mulai",
-        value=min_date,
-        min_value=min_date,
-        max_value=max_date,
-        format="DD/MM/YYYY"
-    )
-
-with filter_col2:
-    end_date = st.date_input(
-        "Tanggal Akhir",
-        value=max_date,
-        min_value=min_date,
-        max_value=max_date,
-        format="DD/MM/YYYY"
-    )
-
-# Memastikan rentang tanggal valid
-if start_date > end_date:
-    st.warning(
-        "Tanggal mulai tidak boleh melebihi tanggal akhir."
-    )
-    st.stop()
-
-# Memfilter dataset berdasarkan tanggal
-filtered_df = df[
-    (df["DATE"].dt.date >= start_date) &
-    (df["DATE"].dt.date <= end_date)
-]
-
-if filtered_df.empty:
-    st.warning("Tidak ada data pada periode yang dipilih.")
-    st.stop()
 
 st.divider()
 
@@ -454,7 +408,7 @@ else:
         ),
 
         "Kecepatan Angin": (
-            "Kondisi Angin Sangat Tenang (November - September): Dengan kecepatan angin di bawah 0,25 m/s (kategori calm / angin tenang), hampir seluruh periode tahunan sangat aman untuk pemasangan dekorasi luar ruang, backdrop, spanduk, balon udara, maupun operasional drone dokumentasi tanpa risiko gangguan angin kencang. \n"
+            ""November - September: Dengan kecepatan angin di bawah 0,25 m/s (kategori calm / angin tenang), hampir seluruh periode tahunan sangat aman untuk pemasangan dekorasi luar ruang, backdrop, spanduk, balon udara, maupun operasional drone dokumentasi tanpa risiko gangguan angin kencang.\n"
             "Antisipasi Peningkatan Angin (Akhir September - Oktober): Terjadi kenaikan kecepatan angin lebih dari 4 kali lipat dibanding rata-rata normal. Meskipun secara skala meteorologi masih tergolong sepoi ringan (light air), perencana acara tetap perlu memastikan pemberat tenda terpasang dengan baik, mengamankan dekorasi ringan (seperti kertas, kain tipis, atau rangkaian bunga tinggi), serta berhati-hati jika menggunakan efek khusus seperti confetti atau smoke/bubble machine di ruang terbuka agar arah sebarannya tetap terkendali. \n"
             "Perhatikan Sirkulasi Udara Acara Outdoor (Juni - Juli): Karena angin berada di titik paling tenang (mendekati 0 m/s), area outdoor yang tertutup tembok atau kerumunan padat berpotensi terasa pengap pada siang hari. Pastikan tata letak booth atau panggung memiliki jalur ventilasi alami yang baik."
         ),
