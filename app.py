@@ -372,32 +372,32 @@ else:
 
     recommendations = {
         "Suhu": (
-            "Juni-Agustus: Suhu relatif lebih rendah dan stabil, sehingga dapat dipertimbangkan untuk acara outdoor. "
-            "September-Oktober: Suhu meningkat mendekati 30 °C. Pertimbangkan jadwal sore hari, area teduh, dan fasilitas air minum. "
+            "Juni-Agustus: Suhu relatif lebih rendah dan stabil, sehingga dapat dipertimbangkan untuk acara outdoor. \n"
+            "September-Oktober: Suhu meningkat mendekati 30 °C. Pertimbangkan jadwal sore hari, area teduh, dan fasilitas air minum. \n"
             "November-Februari: Siapkan tenda atau lokasi indoor sebagai antisipasi apabila terjadi hujan." 
         ),
 
         "Kelembapan": (
-            "November-Juni: Kelembapan relatif tinggi. Perhatikan sirkulasi udara, kapasitas AC, serta perlindungan peralatan elektronik dan dekorasi. "
-            "Agustus-Oktober: Kelembapan cenderung lebih rendah. Periode ini dapat dipertimbangkan untuk acara outdoor dengan tetap memperhatikan suhu dan kebutuhan hidrasi. "
+            "November-Juni: Kelembapan relatif tinggi. Perhatikan sirkulasi udara, kapasitas AC, serta perlindungan peralatan elektronik dan dekorasi. \n"
+            "Agustus-Oktober: Kelembapan cenderung lebih rendah. Periode ini dapat dipertimbangkan untuk acara outdoor dengan tetap memperhatikan suhu dan kebutuhan hidrasi. \n"
             "Mei dan Desember-Januari: Berikan perlindungan ekstra pada dekorasi, tata rias, dan peralatan acara karena kelembapan relatif tinggi."
         ),
 
         "Tekanan Udara": (
-            "Juni-September: Tekanan udara cenderung lebih tinggi. Gunakan informasi ini sebagai pertimbangan pendukung dalam perencanaan acara outdoor. "
-            "November-Mei: Tekanan udara lebih berfluktuasi. Perhatikan kondisi variabel cuaca lainnya dan siapkan lokasi alternatif untuk acara outdoor. "
+            "Juni-September: Tekanan udara cenderung lebih tinggi. Gunakan informasi ini sebagai pertimbangan pendukung dalam perencanaan acara outdoor. \n"
+            "November-Mei: Tekanan udara lebih berfluktuasi. Perhatikan kondisi variabel cuaca lainnya dan siapkan lokasi alternatif untuk acara outdoor. \n"
             "Januari-Maret: Perhatikan perubahan kecepatan angin dan pastikan dekorasi serta perlengkapan outdoor terpasang dengan aman."
         ),
 
         "Kecepatan Angin": (
-            "Kondisi Angin Sangat Tenang (November - September): Dengan kecepatan angin di bawah 0,25 m/s (kategori calm / angin tenang), hampir seluruh periode tahunan sangat aman untuk pemasangan dekorasi luar ruang, backdrop, spanduk, balon udara, maupun operasional drone dokumentasi tanpa risiko gangguan angin kencang. "
-            "Antisipasi Peningkatan Angin (Akhir September - Oktober): Terjadi kenaikan kecepatan angin lebih dari 4 kali lipat dibanding rata-rata normal. Meskipun secara skala meteorologi masih tergolong sepoi ringan (light air), perencana acara tetap perlu memastikan pemberat tenda terpasang dengan baik, mengamankan dekorasi ringan (seperti kertas, kain tipis, atau rangkaian bunga tinggi), serta berhati-hati jika menggunakan efek khusus seperti confetti atau smoke/bubble machine di ruang terbuka agar arah sebarannya tetap terkendali. "
+            "Kondisi Angin Sangat Tenang (November - September): Dengan kecepatan angin di bawah 0,25 m/s (kategori calm / angin tenang), hampir seluruh periode tahunan sangat aman untuk pemasangan dekorasi luar ruang, backdrop, spanduk, balon udara, maupun operasional drone dokumentasi tanpa risiko gangguan angin kencang. \n"
+            "Antisipasi Peningkatan Angin (Akhir September - Oktober): Terjadi kenaikan kecepatan angin lebih dari 4 kali lipat dibanding rata-rata normal. Meskipun secara skala meteorologi masih tergolong sepoi ringan (light air), perencana acara tetap perlu memastikan pemberat tenda terpasang dengan baik, mengamankan dekorasi ringan (seperti kertas, kain tipis, atau rangkaian bunga tinggi), serta berhati-hati jika menggunakan efek khusus seperti confetti atau smoke/bubble machine di ruang terbuka agar arah sebarannya tetap terkendali. \n"
             "Perhatikan Sirkulasi Udara Acara Outdoor (Juni - Juli): Karena angin berada di titik paling tenang (mendekati 0 m/s), area outdoor yang tertutup tembok atau kerumunan padat berpotensi terasa pengap pada siang hari. Pastikan tata letak booth atau panggung memiliki jalur ventilasi alami yang baik."
         ),
 
         "Curah Hujan": (
-            "Juli-Pertengahan Oktober: Curah hujan cenderung rendah. Periode ini dapat dipertimbangkan untuk acara outdoor, dengan tetap menyiapkan antisipasi cuaca. "
-            "November-Juni: Frekuensi dan intensitas hujan cenderung lebih tinggi. Pertimbangkan venue indoor atau sediakan tenda dan lokasi alternatif. "
+            "Juli-Pertengahan Oktober: Curah hujan cenderung rendah. Periode ini dapat dipertimbangkan untuk acara outdoor, dengan tetap menyiapkan antisipasi cuaca. \n"
+            "November-Juni: Frekuensi dan intensitas hujan cenderung lebih tinggi. Pertimbangkan venue indoor atau sediakan tenda dan lokasi alternatif. \n"
             "Maret: Terdapat penurunan intensitas hujan dibandingkan beberapa periode lainnya. Acara outdoor dapat dipertimbangkan dengan tetap menyiapkan rencana cadangan."
         )
     }
