@@ -372,8 +372,8 @@ else:
 
     recommendations = {
         "Suhu": (
-            "Juni-Agustus: Suhu relatif lebih rendah dan stabil, sehingga dapat dipertimbangkan untuk acara outdoor. \n"
-            "September-Oktober: Suhu meningkat mendekati 30 °C. Pertimbangkan jadwal sore hari, area teduh, dan fasilitas air minum. \n"
+            "Juni-Agustus: Suhu relatif lebih rendah dan stabil, sehingga dapat dipertimbangkan untuk acara outdoor.\n"
+            "September-Oktober: Suhu meningkat mendekati 30 °C. Pertimbangkan jadwal sore hari, area teduh, dan fasilitas air minum.\n"
             "November-Februari: Siapkan tenda atau lokasi indoor sebagai antisipasi apabila terjadi hujan." 
         ),
 
