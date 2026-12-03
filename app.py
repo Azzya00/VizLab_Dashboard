@@ -86,50 +86,71 @@ except FileNotFoundError:
     )
     st.stop()
 
-    st.header("📊 Ringkasan Kondisi Cuaca")
+    # ==========================================
+# FILTER PERIODE PENGAMATAN (PINDAHKAN KE ATAS)
+# ==========================================
+st.subheader("🗓️ Filter Periode Pengamatan")
 
-avg_temp = filtered_df["T2M"].mean()
+min_date = df["DATE"].min().date()
+max_date = df["DATE"].max().date()
 
-avg_humidity = filtered_df["RH2M"].mean()
+filter_col1, filter_col2 = st.columns(2)
 
-total_rain = filtered_df["PRECTOTCORR"].sum()
+with filter_col1:
+    start_date = st.date_input(
+        "Tanggal Mulai",
+        value=min_date,
+        min_value=min_date,
+        max_value=max_date,
+        format="DD/MM/YYYY"
+    )
 
-rainy_days = (
-    filtered_df["PRECTOTCORR"] > 0
-).sum()
+with filter_col2:
+    end_date = st.date_input(
+        "Tanggal Akhir",
+        value=max_date,
+        min_value=min_date,
+        max_value=max_date,
+        format="DD/MM/YYYY"
+    )
 
-avg_wind = filtered_df["WS2M"].mean()
+if start_date > end_date:
+    st.warning("Tanggal mulai tidak boleh melebihi tanggal akhir.")
+    st.stop()
 
+# Memfilter dataset berdasarkan tanggal
+filtered_df = df[
+    (df["DATE"].dt.date >= start_date) &
+    (df["DATE"].dt.date <= end_date)
+]
 
-col1, col2, col3, col4, col5 = st.columns(5)
-
-col1.metric(
-    "Rata-rata Suhu",
-    f"{avg_temp:.2f} °C"
-)
-
-col2.metric(
-    "Kelembapan",
-    f"{avg_humidity:.2f} %"
-)
-
-col3.metric(
-    "Total Curah Hujan",
-    f"{total_rain:.2f} mm"
-)
-
-col4.metric(
-    "Hari Hujan",
-    f"{rainy_days} hari"
-)
-
-col5.metric(
-    "Kecepatan Angin",
-    f"{avg_wind:.2f} m/s"
-)
+if filtered_df.empty:
+    st.warning("Tidak ada data pada periode yang dipilih.")
+    st.stop()
 
 st.divider()
 
+
+# ==========================================
+# RINGKASAN KONDISI CUACA (SEKARANG SUDAH AMAN)
+# ==========================================
+st.header("📊 Ringkasan Kondisi Cuaca")
+
+avg_temp = filtered_df["T2M"].mean()
+avg_humidity = filtered_df["RH2M"].mean()
+total_rain = filtered_df["PRECTOTCORR"].sum()
+rainy_days = (filtered_df["PRECTOTCORR"] > 0).sum()
+avg_wind = filtered_df["WS2M"].mean()
+
+col1, col2, col3, col4, col5 = st.columns(5)
+
+col1.metric("Rata-rata Suhu", f"{avg_temp:.2f} °C")
+col2.metric("Kelembapan", f"{avg_humidity:.2f} %")
+col3.metric("Total Curah Hujan", f"{total_rain:.2f} mm")
+col4.metric("Hari Hujan", f"{rainy_days} hari")
+col5.metric("Kecepatan Angin", f"{avg_wind:.2f} m/s")
+
+st.divider()
 
 # Filter Periode Pengamatan
 st.subheader("🗓️ Filter Periode Pengamatan")
