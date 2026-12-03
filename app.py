@@ -431,8 +431,7 @@ relationship_info = {
         "y_label": "Kelembapan (%)",
         "method": "pearson",
         "description": (
-            "Hubungan suhu dan kelembapan membantu memahami "
-            "karakteristik kondisi udara selama periode pengamatan."
+            "Suhu dan kelembapan bergerak saling berlawanan: saat cuaca panas (28–30 °C) udara cenderung kering, sedangkan saat cuaca sejuk (25–27 °C) udara justru sangat lembap/basah."
         )
     },
 
@@ -443,8 +442,7 @@ relationship_info = {
         "y_label": "Curah Hujan (mm/hari)",
         "method": "spearman",
         "description": (
-            "Hubungan kelembapan dan curah hujan membantu "
-            "memahami keterkaitan kondisi udara dengan pola hujan."
+            "Kelembapan dan curah hujan bergerak searah secara konsisten: semakin tinggi tingkat kelembapan udara (terutama saat melewati batas rata-rata 85 %), semakin tinggi pula peluang dan intensitas turunnya hujan. "
         )
     },
 
@@ -455,9 +453,8 @@ relationship_info = {
         "y_label": "Curah Hujan (mm/hari)",
         "method": "spearman",
         "description": (
-            "Hubungan kecepatan angin dan curah hujan memberikan "
-            "informasi pendukung mengenai kondisi cuaca "
-            "untuk kegiatan luar ruangan."
+            "Kecepatan angin dan curah hujan bergerak hampir tidak saling memengaruhi. Hujan lebat (> 30–55 mm/hari) tetap sering terjadi meskipun kondisi angin sangat tenang (0,00 – 0,17 m/s). Sebaliknya, pada hari-hari dengan kecepatan angin tertinggi (0,37 – 0,58 m/s), cuaca justru cenderung kering atau hanya gerimis ringan (< 12 mm/hari)."
+            
         )
     }
 }
